@@ -1,0 +1,16 @@
+/node_modules/
+/.vs/
+/.vscode/
+/target/
+/logs/
+/dist/
+branding/.out/
+
+# Compilados portables de KekeLauncher
+/dist-keke-portable*/
+*.exe
+*.log
+.env
+.env.*
+
+/dist-keke-*/

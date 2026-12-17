@@ -1,0 +1,7749 @@
+/* Github Code Highlighting. */
+@import "../../../node_modules/github-syntax-dark/lib/github-dark.css";
+
+/*******************************************************************************
+ *                                                                             *
+ * Theme Tokens                                                                *
+ *                                                                             *
+ * Dark glass over a live wallpaper. The accent is not fixed: themeengine.js   *
+ * sets --accent* from the active wallpaper (or photo), so every primary       *
+ * control follows the theme. Text on the accent is always --accent-ink.       *
+ *                                                                             *
+ ******************************************************************************/
+
+:root {
+    /* The frame bar on top (frame.ejs); views fill the rest of the window. */
+    --frame-height: 22px;
+
+    /* Meridian brand palette. Source of truth for the default look. */
+    --meridian-navy: #004477;
+    --meridian-face: #0a508a;
+    --meridian-mid: #6a9ccd;
+    --meridian-light: #b9d3ec;
+    --meridian-text: #7db4e6;
+    --meridian-ground: #021a30;
+
+    /* Accent: Meridian blue throughout. */
+    --accent: #7db4e6;
+    --accent-hi: #b9d3ec;
+    --accent-lo: #6a9ccd;
+    --accent-soft: rgba(125, 180, 230, 0.16);
+    --accent-line: rgba(125, 180, 230, 0.45);
+    --accent-ink: #021a30;
+
+    /* Ground and glass (surfaces), tinted toward Night ground. */
+    --basalt-0: #021a30;
+    --basalt-1: #06223d;
+    --basalt-2: #0c2b4a;
+    --glass: rgba(2, 22, 42, 0.42);
+    --glass-strong: rgba(3, 26, 48, 0.78);
+    --glass-sunk: rgba(1, 14, 28, 0.36);
+    --glass-hover: rgba(255, 255, 255, 0.08);
+    --glass-blur: blur(18px) saturate(140%);
+    --line: rgba(185, 211, 236, 0.13);
+    --line-strong: rgba(185, 211, 236, 0.22);
+    --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    /* Type. */
+    --text-1: #ffffff;
+    --text-2: rgba(232, 241, 250, 0.76);
+    --text-3: rgba(232, 241, 250, 0.6);
+
+    /* Status. */
+    --ok: #7ee2a0;
+    --warn: #ffd27a;
+    --danger: #ff9a9a;
+    --danger-soft: rgba(255, 154, 154, 0.14);
+
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 18px;
+    /* Shape language, after the chips under the modpack name: every control
+       is a pill; cards and panels get large soft corners around them. */
+    --radius-pill: 999px;
+    --radius-card: 20px;
+    --radius-panel: 28px;
+
+    --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.35);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --font-ui: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+    /* Display headings, set like the meridian wordmark: heavy Inter, tight tracking. */
+    --display-weight: 800;
+    --display-tracking: -0.04em;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Fonts                                                                       *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Inter (UI) and Geist Mono, variable weight (OFL, see fonts/OFL-Inter.txt, fonts/OFL-Geist.txt). */
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/Inter-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/Inter-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/Inter-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/Inter-cyrillic-ext.woff2') format('woff2');
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+    font-family: 'Geist Mono';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/GeistMono-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Geist Mono';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/GeistMono-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Geist Mono';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('../fonts/GeistMono-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Element Styles                                                              *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Reset body, html, and div presets. */
+body, html, div {
+    margin: 0px;
+    padding: 0px;
+}
+
+/* Reset p presets. */
+p {
+    -webkit-margin-before: 0em;
+    -webkit-margin-after: 0em;
+}
+
+/* Set default font and color. */
+body, button, input, select, textarea {
+    font-family: var(--font-ui);
+    color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: var(--basalt-0);
+    font-feature-settings: 'tnum' 0;
+}
+
+/* The window itself never scrolls; panels that need it scroll on their own. */
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+::selection {
+    background: var(--accent-soft);
+    color: var(--text-1);
+}
+
+/* One focus treatment for every control. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--accent-hi) !important;
+    outline-offset: 3px;
+}
+
+/* Shared glass surface. */
+.glass {
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+}
+
+/* Shared crystal (primary) and ghost (secondary) buttons. */
+.crystalButton,
+#launch_button,
+#welcomeButton,
+#overlayAcknowledge,
+#serverSelectConfirm,
+#accountSelectConfirm,
+#settingsNavDone {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: transform 180ms var(--ease-out), filter 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.crystalButton:hover,
+#launch_button:hover,
+#welcomeButton:hover,
+#overlayAcknowledge:hover,
+#serverSelectConfirm:hover,
+#accountSelectConfirm:hover,
+#settingsNavDone:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+.crystalButton:active,
+#launch_button:active,
+#welcomeButton:active,
+#overlayAcknowledge:active,
+#serverSelectConfirm:active,
+#accountSelectConfirm:active,
+#settingsNavDone:active {
+    filter: brightness(0.94);
+    transform: translateY(0px);
+}
+.crystalButton:disabled,
+#launch_button:disabled,
+#welcomeButton:disabled,
+#overlayAcknowledge:disabled,
+#serverSelectConfirm:disabled,
+#accountSelectConfirm:disabled,
+#settingsNavDone:disabled {
+    filter: grayscale(0.7) brightness(0.7);
+    opacity: 0.6;
+    cursor: default;
+    pointer-events: none;
+    transform: none;
+}
+
+.ghostButton,
+#overlayDismiss,
+#serverSelectCancel,
+#accountSelectCancel,
+#loginOptionCancelButton {
+    background: none;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 8px 14px;
+    color: var(--text-2);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    text-shadow: none;
+    cursor: pointer;
+    transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.ghostButton:hover,
+#overlayDismiss:hover,
+#serverSelectCancel:hover,
+#accountSelectCancel:hover,
+#loginOptionCancelButton:hover {
+    background: var(--glass-hover);
+    color: var(--text-1);
+}
+.ghostButton:active,
+#overlayDismiss:active,
+#serverSelectCancel:active,
+#accountSelectCancel:active,
+#loginOptionCancelButton:active {
+    color: var(--text-3);
+}
+
+/* Thin scrollbars everywhere. */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Frame Styles (frame.ejs)                                                    *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Frame Bar */
+#frameBar {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(2, 26, 48, 0.42) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background-color 400ms ease;
+    -webkit-user-select: none;
+}
+
+/* Undraggable region on the top of the frame. */
+#frameResizableTop {
+    height: 2px;
+    width: 100%;
+    -webkit-app-region: no-drag;
+}
+
+/* Flexbox to wrap the main frame content. */
+#frameMain {
+    display: flex;
+    height: 20px
+}
+
+/* Undraggable region on the left and right of the frame. */
+.frameResizableVert {
+    width: 2px;
+    -webkit-app-region: no-drag;
+}
+
+/* Main frame content for windows. */
+#frameContentWin {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    -webkit-app-region: drag;
+}
+
+/* Main frame content for darwin. */
+#frameContentDarwin {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    -webkit-app-region: drag;
+}
+
+/* Frame title (windows/linux only). */
+#frameTitleDock {
+    display: flex;
+    align-items: center;
+    padding: 0px 10px;
+}
+#frameTitleText {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-3);
+}
+
+/* Windows frame button dock. */
+#frameButtonDockWin {
+    -webkit-app-region: no-drag !important;
+    position: relative;
+    top: -2px;
+    right: -2px;
+    height: 22px;
+    display: flex;
+}
+
+/* Darwin frame button dock. */
+#frameButtonDockDarwin {
+    -webkit-app-region: no-drag !important;
+    position: relative;
+    top: -1px;
+    right: -1px;
+    padding-left: 4px;
+}
+
+/* Windows Frame Button Styles. */
+.frameButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    height: 22px;
+    width: 40px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: background 120ms ease, opacity 120ms ease;
+}
+.frameButton:hover,
+.frameButton:focus {
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 1;
+}
+.frameButton:active {
+    background: rgba(255, 255, 255, 0.16);
+}
+.frameButton:focus {
+    outline: 0px;
+}
+
+/* Close button is red. */
+#frameButton_close:hover,
+#frameButton_close:focus {
+    background: #c42b3a !important;
+}
+#frameButton_close:active {
+    background: #a3202e !important;
+}
+
+/* Tiling compositors (Hyprland, sway, niri…) move, size and close windows themselves:
+   no frame bar, the views take the whole window. */
+:root[tilingwm] {
+    --frame-height: 0px;
+}
+:root[tilingwm] #frameBar {
+    display: none;
+}
+
+/* Darwin Frame Button Styles. */
+.frameButtonDarwin {
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    border: 0px;
+    margin-left: 7px;
+    -webkit-app-region: no-drag !important;
+    cursor: pointer;
+}
+.frameButtonDarwin:focus {
+    outline: 0px;
+}
+
+#frameButtonDarwin_close {
+    background-color: #ff5f57;
+}
+#frameButtonDarwin_close:hover,
+#frameButtonDarwin_close:focus {
+    background-color: #ff8a84;
+}
+#frameButtonDarwin_close:active {
+    background-color: #d9473f;
+}
+
+#frameButtonDarwin_minimize {
+    background-color: #febc2e;
+}
+#frameButtonDarwin_minimize:hover,
+#frameButtonDarwin_minimize:focus {
+    background-color: #ffd36e;
+}
+#frameButtonDarwin_minimize:active {
+    background-color: #d89c1d;
+}
+
+#frameButtonDarwin_restoredown {
+    background-color: #28c840;
+}
+#frameButtonDarwin_restoredown:hover,
+#frameButtonDarwin_restoredown:focus {
+    background-color: #5fdc71;
+}
+#frameButtonDarwin_restoredown:active {
+    background-color: #1ea432;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Welcome View (welcome.ejs)                                                  *
+ *                                                                             *
+ ******************************************************************************/
+
+#welcomeContainer {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 56px;
+    background: linear-gradient(90deg, rgba(2, 26, 48, 0.72) 0%, rgba(2, 26, 48, 0.35) 55%, rgba(2, 26, 48, 0) 100%);
+}
+
+#welcomeContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 400px;
+    box-sizing: border-box;
+    padding: 32px 32px 28px;
+    border-radius: var(--radius-panel);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 520ms var(--ease-out) both;
+}
+
+#welcomeImageSeal {
+    height: 56px;
+    width: 56px;
+    margin-bottom: 22px;
+    border-radius: 50%;
+}
+
+#welcomeHeader {
+    font-size: 26px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.15;
+    color: var(--text-1);
+    margin-bottom: 12px;
+}
+
+#welcomeDescription {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+}
+
+#welcomeContent > br {
+    display: none;
+}
+
+#welcomeDescCTA {
+    margin-top: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--accent-hi);
+}
+
+/* Continue button styles. */
+#welcomeButton {
+    margin-top: 26px;
+    height: 44px;
+    padding: 0px 22px;
+    font-size: 13px;
+}
+#welcomeSVG {
+    overflow: visible;
+    transform: rotate(90deg);
+    width: 14px;
+    height: 14px;
+    transition: transform 200ms var(--ease-out);
+}
+#welcomeSVG .arrowLine {
+    stroke: var(--accent-ink) !important;
+    stroke-width: 3px !important;
+}
+#welcomeButton:hover #welcomeSVG {
+    transform: rotate(90deg) translateY(-3px);
+}
+
+#welcomeButtonContent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Login View (login.ejs)                                                      *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Styles for dimmer login span. */
+.loginSpanDim {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 500;
+}
+
+/* Main login container. */
+#loginContainer {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    transition: filter 0.25s ease;
+    background: rgba(2, 26, 48, 0.5);
+}
+
+/* Login content wrapper: the glass card, matching the login options view. */
+#loginContent {
+    position: relative;
+    width: 360px;
+    max-height: calc(100% - 48px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    border-radius: var(--radius-panel);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 420ms var(--ease-out) both;
+}
+
+/* Login form. */
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Login form anchor styles. */
+#loginForm a {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 160ms var(--ease-out);
+}
+#loginForm a:hover,
+#loginForm a:focus {
+    color: var(--accent-hi);
+    outline: none;
+}
+#loginForm a:active {
+    color: var(--accent);
+}
+
+/* Logo and title. */
+#loginHeader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+/* Logo on login form. */
+#loginImageSeal {
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: rgba(1, 2, 1, 0.35);
+    height: 72px;
+    width: 72px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Header on login view. */
+#loginSubheader {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-1);
+}
+
+/* Container to organize login field elements. */
+.loginFieldContainer {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 4px;
+}
+
+/* Input with its icon inside. */
+.loginFieldWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* SVG icons on the login view. */
+.loginSVG {
+    position: absolute;
+    left: 16px;
+    fill: var(--text-3);
+    height: 15px;
+    width: 15px;
+    pointer-events: none;
+    transition: fill 160ms ease;
+}
+.loginFieldWrap:focus-within .loginSVG {
+    fill: var(--accent);
+}
+
+/* Span which displays errors related to login field content. */
+.loginErrorSpan {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    font-size: 11px;
+    line-height: 16px;
+    min-height: 16px;
+    padding: 2px 16px 0px;
+    color: var(--danger);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.shake {
+    animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+    10%, 90% {
+        transform: translate3d(-1px, 0, 0);
+    }
+
+    20%, 80% {
+        transform: translate3d(2px, 0, 0);
+    }
+
+    30%, 50%, 70% {
+        transform: translate3d(-4px, 0, 0);
+    }
+
+    40%, 60% {
+        transform: translate3d(4px, 0, 0);
+    }
+}
+
+/* Login text input styles. */
+.loginField {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0px 16px 0px 42px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 160ms ease, background 160ms ease;
+}
+.loginField:focus {
+    border-color: var(--accent-line);
+    background: rgba(255, 255, 255, 0.09);
+}
+.loginField:disabled {
+    color: var(--text-3);
+}
+.loginField::placeholder {
+    color: var(--text-3);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+/* Container which contains the remember and forgot options. */
+#loginOptions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 4px 18px;
+}
+
+/* Remember option text. */
+#loginRememberText {
+    transition: color 160ms ease;
+}
+
+/* Login button styles. */
+#loginButton {
+    height: 46px;
+    width: 100%;
+    border: 0px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    outline: none;
+    transition: filter 160ms ease, opacity 160ms ease;
+}
+#loginButton:hover,
+#loginButton:focus-visible {
+    filter: brightness(1.07);
+}
+#loginButton:active {
+    filter: brightness(0.95);
+}
+#loginButton:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+#loginButton[loading] {
+    opacity: 1;
+}
+#loginSVG {
+    overflow: visible;
+    transform: rotate(90deg);
+    margin-left: 12px;
+    width: 14px;
+    height: 14px;
+}
+#loginSVG .arrowLine {
+    stroke: currentColor;
+    stroke-width: 2.5px;
+}
+
+#loginButtonContent {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#loginButton .circle-loader,
+#loginButton[loading] #loginSVG {
+    display: none;
+}
+#loginButton[loading] .circle-loader,
+#loginButton #loginSVG {
+    display: initial;
+}
+
+
+.circle-loader {
+    margin-left: 12px;
+    border: 2px solid rgba(2, 26, 48, 0.25);
+    border-left-color: var(--accent-ink);
+    animation-name: loader-spin;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    position: relative;
+    display: inline-block;
+    vertical-align: top;
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+}
+.load-complete {
+    animation: none;
+    border-color: var(--accent-ink);
+    transition: border 500ms ease-out;
+}
+.checkmark {
+    display: none;
+}
+.checkmark.draw:after {
+    animation-duration: 800ms;
+    animation-timing-function: ease;
+    animation-name: checkmark;
+    transform: scaleX(-1) rotate(135deg);
+}
+.checkmark:after {
+    opacity: 1;
+    height: 7px;
+    width: 3.5px;
+    transform-origin: left top;
+    border-right: 2px solid var(--accent-ink);
+    border-top: 2px solid var(--accent-ink);
+    content: '';
+    left: 1.5px;
+    top: 7px;
+    position: absolute;
+}
+@keyframes loader-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+@keyframes checkmark {
+    0% {
+        height: 0;
+        width: 0;
+        opacity: 1;
+    }
+    20% {
+        height: 0;
+        width: 3.5px;
+        opacity: 1;
+    }
+    40% {
+        height: 7px;
+        width: 3.5px;
+        opacity: 1;
+    }
+    100% {
+        height: 7px;
+        width: 3.5px;
+        opacity: 1;
+    }
+}
+
+/* Disclaimer container. */
+#loginDisclaimer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+/* Add spacing between register anchor and disclaimer. */
+#loginRegisterSpan {
+    margin-bottom: 4px;
+}
+#loginForm #loginRegisterSpan a {
+    color: var(--accent);
+    font-weight: 600;
+}
+#loginForm #loginRegisterSpan a:hover,
+#loginForm #loginRegisterSpan a:focus {
+    color: var(--accent-hi);
+}
+
+/* Disclaimer text styles. */
+.loginDisclaimerText {
+    margin: 0px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-3);
+    text-align: center;
+}
+
+/* Login cancel button. */
+#loginCancelContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+#loginCancelButton:disabled {
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+/* * *
+* Login View | Custom Checkbox
+* * */
+
+/* Checkbox container. */
+#checkmarkContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    cursor: pointer;
+    -webkit-user-select: none;
+}
+
+/* Hide the default checkbox. */
+#checkmarkContainer input {
+    opacity: 0;
+    cursor: pointer;
+    position: absolute;
+    margin: 0px;
+}
+
+/* Create a custom checkbox. */
+.loginCheckmark {
+    position: relative;
+    flex-shrink: 0;
+    height: 14px;
+    width: 14px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    transition: background 160ms ease, border-color 160ms ease;
+}
+/* On hover and focus, brighten the option. */
+#checkmarkContainer:hover input ~ *,
+#checkmarkContainer input:focus-visible ~ * {
+    color: var(--text-1);
+    border-color: var(--accent-line);
+}
+#checkmarkContainer input:checked ~ .loginCheckmark {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+#checkmarkContainer[disabled] {
+    pointer-events: none;
+    opacity: 0.6;
+}
+/* Create the checkmark/indicator (hidden when not checked). */
+.loginCheckmark:after {
+    content: "";
+    display: none;
+}
+/* Show the checkmark when checked. */
+#checkmarkContainer input:checked ~ .loginCheckmark:after {
+    display: block;
+}
+/* Style the checkmark/indicator. */
+#checkmarkContainer .loginCheckmark:after {
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 3px;
+    height: 7px;
+    border: solid var(--accent-ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/*
+#login_filter {
+    height: calc(100% - var(--frame-height));
+    width: 100%;
+    z-index: 9000;
+    position: absolute;
+    filter: blur(8px) contrast(0.9) brightness(1.0);
+    background: url('./../images/backgrounds/0.jpg') no-repeat center center fixed;
+    transform: scale(1.2);
+    background-size: cover;
+}
+*/
+
+/*******************************************************************************
+ *                                                                             *
+ * Waiting View (waiting.ejs)                                                  *
+ *                                                                             *
+ ******************************************************************************/
+
+#waitingContainer {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    transition: filter 0.25s ease;
+    background: rgba(2, 26, 48, 0.5);
+}
+
+#waitingContent {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 50%;
+    top: -10%;
+    position: relative;
+}
+
+.waitingSpinner:before {
+    transform: rotateX(60deg) rotateY(45deg) rotateZ(45deg);
+    animation: 750ms rotateBefore infinite linear reverse;
+}
+.waitingSpinner:after {
+    transform: rotateX(240deg) rotateY(45deg) rotateZ(45deg);
+    animation: 750ms rotateAfter infinite linear;
+}
+.waitingSpinner:before,
+.waitingSpinner:after {
+    box-sizing: border-box;
+    content: '';
+    display: block;
+    position: fixed;
+    top: calc(50% - 5em);
+    /* left: 50%; */
+    margin-top: -5em;
+    margin-left: -5em;
+    width: 10em;
+    height: 10em;
+    transform-style: preserve-3d;
+    transform-origin: 50%;
+    transform: rotateY(50%);
+    perspective-origin: 50% 50%;
+    perspective: 340px;
+    background-size: 10em 10em;
+    background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+Cjxzdmcgd2lkdGg9IjI2NnB4IiBoZWlnaHQ9IjI5N3B4IiB2aWV3Qm94PSIwIDAgMjY2IDI5NyIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxuczpza2V0Y2g9Imh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaC9ucyI+CiAgICA8dGl0bGU+c3Bpbm5lcjwvdGl0bGU+CiAgICA8ZGVzY3JpcHRpb24+Q3JlYXRlZCB3aXRoIFNrZXRjaCAoaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoKTwvZGVzY3JpcHRpb24+CiAgICA8ZGVmcz48L2RlZnM+CiAgICA8ZyBpZD0iUGFnZS0xIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBza2V0Y2g6dHlwZT0iTVNQYWdlIj4KICAgICAgICA8cGF0aCBkPSJNMTcxLjUwNzgxMywzLjI1MDAwMDM4IEMyMjYuMjA4MTgzLDEyLjg1NzcxMTEgMjk3LjExMjcyMiw3MS40OTEyODIzIDI1MC44OTU1OTksMTA4LjQxMDE1NSBDMjE2LjU4MjAyNCwxMzUuODIwMzEgMTg2LjUyODQwNSw5Ny4wNjI0OTY0IDE1Ni44MDA3NzQsODUuNzczNDM0NiBDMTI3LjA3MzE0Myw3NC40ODQzNzIxIDc2Ljg4ODQ2MzIsODQuMjE2MTQ2MiA2MC4xMjg5MDY1LDEwOC40MTAxNTMgQy0xNS45ODA0Njg1LDIxOC4yODEyNDcgMTQ1LjI3NzM0NCwyOTYuNjY3OTY4IDE0NS4yNzczNDQsMjk2LjY2Nzk2OCBDMTQ1LjI3NzM0NCwyOTYuNjY3OTY4IC0yNS40NDkyMTg3LDI1Ny4yNDIxOTggMy4zOTg0Mzc1LDEwOC40MTAxNTUgQzE2LjMwNzA2NjEsNDEuODExNDE3NCA4NC43Mjc1ODI5LC0xMS45OTIyOTg1IDE3MS41MDc4MTMsMy4yNTAwMDAzOCBaIiBpZD0iUGF0aC0xIiBmaWxsPSIjZmZmZmZmIiBza2V0Y2g6dHlwZT0iTVNTaGFwZUdyb3VwIj48L3BhdGg+CiAgICA8L2c+Cjwvc3ZnPg==);
+}
+
+#waitingTextContainer {
+    position: fixed;
+    top: 50%;
+}
+
+@keyframes rotateBefore {
+    from {
+      transform: rotateX(60deg) rotateY(45deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(60deg) rotateY(45deg) rotateZ(-360deg);
+    }
+}
+
+@keyframes rotateAfter {
+    from {
+      transform: rotateX(240deg) rotateY(45deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(240deg) rotateY(45deg) rotateZ(360deg);
+    }
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Login Options View (loginOptions.ejs)                                       *
+ *                                                                             *
+ ******************************************************************************/
+
+#loginOptionsContainer {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    transition: filter 0.25s ease;
+    background: rgba(2, 26, 48, 0.5);
+}
+
+#loginOptionsContent {
+    position: relative;
+    width: 340px;
+    box-sizing: border-box;
+    padding: 28px;
+    border-radius: var(--radius-panel);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 420ms var(--ease-out) both;
+}
+
+.loginOptionsMainContent {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+.loginOptionsMainContent > h2 {
+    margin: 0px 0px 8px;
+    font-size: 20px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+}
+
+#loginOptionsDescription {
+    margin: 0px 0px 18px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.loginOptionActions {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+}
+
+.loginOptionButtonContainer {
+    width: 100%;
+}
+
+.loginOptionButton {
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    height: 52px;
+    width: 100%;
+    text-align: left;
+    padding: 0px 18px;
+    cursor: pointer;
+    outline: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    display: flex;
+    align-items: center;
+    column-gap: 14px;
+}
+.loginOptionButton:hover,
+.loginOptionButton:focus {
+    background: var(--glass-hover);
+    border-color: var(--accent-line);
+}
+.loginOptionButton:active {
+    background: var(--accent-soft);
+}
+
+/* "or" between the account logins and playing offline. */
+.loginOptionDivider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.loginOptionDivider:before,
+.loginOptionDivider:after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+#loginOptionOffline svg {
+    flex-shrink: 0;
+}
+
+/* Offline name form, revealed under its button. */
+#loginOptionOfflinePanel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 2px 2px;
+}
+#loginOptionOfflinePanel label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+}
+#loginOptionOfflineRow {
+    display: flex;
+    gap: 8px;
+}
+#loginOptionOfflineName {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-1);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 160ms ease;
+}
+#loginOptionOfflineName:focus {
+    border-color: var(--accent-line);
+}
+#loginOptionOfflineName[invalid] {
+    border-color: var(--danger);
+}
+#loginOptionOfflineSubmit {
+    height: 40px;
+    padding: 0px 16px;
+    border-radius: var(--radius-pill);
+    border: 0px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 160ms ease, opacity 160ms ease;
+}
+#loginOptionOfflineSubmit:hover {
+    filter: brightness(1.07);
+}
+#loginOptionOfflineSubmit:disabled {
+    opacity: 0.45;
+    cursor: default;
+    filter: none;
+}
+#loginOptionOfflineHint {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-3);
+}
+
+#loginOptionCancelContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+#loginOptionCancelButton:disabled {
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+#loginOptionProxyContainer {
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+#loginOptionProxyToggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 6px 8px;
+    margin-left: -8px;
+    font-size: 12px;
+}
+
+#loginOptionProxyState {
+    color: var(--ok);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+#loginOptionProxyPanel {
+    padding-top: 10px;
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Proxy Form (proxyForm.ejs)                                                  *
+ *                                                                             *
+ ******************************************************************************/
+
+.proxyForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.proxyFormToggleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.proxyFormToggleText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.proxyFormTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-1);
+}
+.proxyFormDesc {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-3);
+}
+
+.proxyFormFields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.proxyFormRow {
+    display: flex;
+    gap: 8px;
+}
+.proxyFormGameRow {
+    margin-top: 4px;
+}
+.proxyFormGameRow:has(input:disabled) {
+    opacity: 0.5;
+}
+
+.proxyForm input,
+.proxyForm select,
+#settingsContainer .proxyForm input[type=text] {
+    min-width: 0;
+    flex: 1 1 0;
+    box-sizing: border-box;
+    height: 32px;
+    color: var(--text-1);
+    background: var(--glass-sunk);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    padding: 0px 14px;
+    transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.proxyForm input:focus,
+.proxyForm select:focus,
+#settingsContainer .proxyForm input[type=text]:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    background: rgba(6, 5, 9, 0.55);
+}
+.proxyForm input:disabled,
+.proxyForm select:disabled {
+    opacity: 0.45;
+}
+.proxyForm select {
+    cursor: pointer;
+}
+.proxyForm select option {
+    background: var(--basalt-2);
+}
+.proxyForm .proxyFormType {
+    flex: 0 0 84px;
+}
+.proxyForm .proxyFormHost {
+    flex: 1 1 auto;
+}
+#settingsContainer .proxyForm .proxyFormPort,
+.proxyForm .proxyFormPort {
+    flex: 0 0 72px;
+    font-variant-numeric: tabular-nums;
+}
+
+.proxyFormActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.proxyFormStatus {
+    flex: 1 1 auto;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-3);
+}
+.proxyFormStatus[state=ok] {
+    color: var(--ok);
+}
+.proxyFormStatus[state=warn] {
+    color: var(--warn);
+}
+.proxyFormStatus[state=error] {
+    color: var(--danger);
+}
+.proxyForm .proxyFormSave {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+}
+.proxyForm .proxyFormTest {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+.proxyForm .proxyFormTest:disabled {
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+.settingsProxyContainer {
+    width: 88%;
+    padding: 16px 0px;
+    border-bottom: 1px solid var(--line);
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Settings View (sttings.ejs)                                                 *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Main settings container. */
+#settingsContainer {
+    position: relative;
+    height: 100%;
+    display: flex;
+    background-color: rgba(2, 26, 48, 0.62);
+    /* No backdrop-filter: without GPU acceleration it re-blurs the whole
+       window on every scrolled frame. The wallpaper shows a blurred copy instead (.wpBlur). */
+    transition: background-color 0.25s cubic-bezier(.02, .01, .47, 1);
+}
+
+/* Drop shadow displayed when content is scrolled out of view. */
+#settingsContainer:before {
+    content: '';
+    background: linear-gradient(rgba(0, 0, 0, 0.35), transparent);
+    width: 100%;
+    height: 8px;
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+#settingsContainer[scrolled]:before {
+    opacity: 1;
+}
+
+/* Left hand side of the settings UI, for navigation. */
+#settingsContainerLeft {
+    padding: 28px 14px 18px;
+    height: 100%;
+    width: 210px;
+    flex: 0 0 210px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.025);
+    border-right: 1px solid var(--line);
+}
+
+/* Settings navigation container. */
+#settingsNavContainer {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navigation header styles. */
+#settingsNavHeader {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0px 12px;
+    margin-bottom: 18px;
+}
+#settingsNavHeaderText {
+    font-size: 20px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+}
+
+/* Navigation items outer container. */
+#settingsNavItemsContainer {
+    flex: 1;
+    display: flex;
+    box-sizing: border-box;
+}
+
+/* Navigation items content container. */
+#settingsNavItemsContent {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* Navigation item shared styles. */
+.settingsNavItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    border-radius: var(--radius-pill);
+    text-align: left;
+    margin: 1px 0px;
+    padding: 8px 12px;
+    color: var(--text-3);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.settingsNavItem:before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg) scale(0.4);
+    background: var(--accent);
+    opacity: 0;
+    transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.settingsNavItem:hover,
+.settingsNavItem:focus {
+    color: var(--text-1);
+    background: var(--glass-hover);
+}
+.settingsNavItem[selected] {
+    cursor: default;
+    color: var(--text-1);
+    background: transparent;
+}
+/* Highlight that slides to the selected item. */
+#settingsNavPill {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    pointer-events: none;
+    transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1), height 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+#settingsNavPill[still] {
+    transition: none;
+}
+.settingsNavItem[selected]:before {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+
+/* Div to add some space between nav items. */
+.settingsNavSpacer {
+    height: 12px;
+}
+
+/* Content container for the done button. */
+#settingsNavContentBottom {
+    margin-top: auto;
+    padding: 0px 4px;
+}
+
+/* Settings navigational divider. */
+.settingsNavDivider {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    margin-bottom: 14px;
+}
+
+/* Settings done button styles. */
+#settingsNavDone {
+    width: 100%;
+    height: 38px;
+    font-size: 12.5px;
+}
+
+/* Right hand side of the settings container, for tabs. */
+#settingsContainerRight {
+    position: relative;
+    height: 100%;
+    flex: 1;
+    min-width: 0;
+    /* The Appearance drawer waits off to the right. */
+    overflow: hidden;
+    box-sizing: border-box;
+    padding-left: 36px;
+}
+
+/* Settings tab shared styles. */
+.settingsTab {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* Add spacing to the top of each settings tab. */
+.settingsTab > *:first-child {
+    margin-top: 30px;
+}
+
+/* Add spacing to the bottom of each settings tab. */
+.settingsTab > *:last-child {
+    margin-bottom: 20%;
+}
+
+/* Tab header shared styles. */
+.settingsTabHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 22px;
+}
+.settingsTabHeaderText {
+    font-size: 22px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+}
+.settingsTabHeaderDesc {
+    font-size: 13px;
+    color: var(--text-2);
+}
+
+/* Selected server content container */
+.settingsSelServContainer {
+    box-sizing: border-box;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    width: 88%;
+    border-radius: var(--radius-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    margin: 0px 0px 8px;
+}
+
+/* Div which will be populated with the selected server's information. */
+.settingsSelServContent {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+/* Wrapper container for the switch server button. */
+.settingsSwitchServerContainer {
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+/* Button to switch server configurations on the mods tab. */
+.settingsSwitchServerButton {
+    border: 1px solid var(--line-strong);
+    color: var(--text-1);
+    background: var(--glass-hover);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    cursor: pointer;
+    outline: none;
+}
+.settingsSwitchServerButton:hover,
+.settingsSwitchServerButton:focus {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+.settingsSwitchServerButton:active {
+    background: var(--glass-sunk);
+}
+
+/* Remove spin button from number inputs. */
+#settingsContainer input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+/* Default styles for text/number inputs. */
+#settingsContainer input[type=number],
+#settingsContainer input[type=text] {
+    color: var(--text-1);
+    background: var(--glass-sunk);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    padding: 6px 14px;
+    transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+#settingsContainer input[type=number]:focus,
+#settingsContainer input[type=text]:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    background: rgba(6, 5, 9, 0.55);
+}
+#settingsContainer input[type=number][error] {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* Styles for a generic settings entry. */
+.settingsFieldContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px 0px;
+    width: 88%;
+    border-bottom: 1px solid var(--line);
+}
+.settingsFieldLeft {
+    display: flex;
+    flex-direction: column;
+}
+.settingsFieldTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+}
+.settingsFieldDesc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+    margin-top: 4px;
+}
+.settingsDivider {
+    height: 1px;
+    width: 88%;
+    background: var(--line);
+}
+
+/* Toggle Switch */
+.toggleSwitch {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 22px;
+    border-radius: 50px;
+    box-sizing: border-box;
+}
+.toggleSwitch input {
+    display:none;
+}
+.toggleSwitchSlider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.12);
+    transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    border-radius: 50px;
+    border: 1px solid var(--line-strong);
+}
+.toggleSwitchSlider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    top: 2px;
+    background-color: var(--text-1);
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.5);
+    border-radius: 50px;
+    transition: transform 220ms var(--ease-out);
+}
+input:checked + .toggleSwitchSlider {
+    background-color: var(--accent);
+    border: 1px solid var(--accent-hi);
+}
+input:checked + .toggleSwitchSlider:before {
+    transform: translateX(18px);
+    background-color: #ffffff;
+}
+
+/* Range Slider styles. */
+.rangeSlider {
+    width: 40%;
+    height: 6px;
+    margin: 15px 0px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    position: relative;
+}
+.rangeSliderBar {
+    position: absolute;
+    background: linear-gradient(90deg, var(--accent-lo), var(--accent));
+    width: 50%;
+    height: 6px;
+    border-radius: 6px 0px 0px 6px;
+    transition: background 0.25s ease;
+}
+.rangeSliderTrack {
+    position: absolute;
+    top: -6px;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    background: var(--text-1);
+    border: 3px solid var(--accent);
+    box-sizing: border-box;
+    border-radius: 50%;
+    box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.5);
+    left: 50%;
+    cursor: ew-resize;
+}
+
+
+/* File selectors */
+
+/* Main container for File selectors. */
+.settingsFileSelContainer {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+    margin-top: 20px;
+    width: 75%;
+}
+
+/* File selector title. */
+.settingsFileSelTitle {
+    margin-bottom: 10px;
+}
+
+/* Wrapper container for the actionable elements. */
+.settingsFileSelActions {
+    display: flex;
+    width: 90%;
+}
+
+/* File selector icon settings. */
+.settingsFileSelIcon {
+    display: flex;
+    align-items: center;
+    background: var(--line-strong);
+    border-radius: 999px 0px 0px 999px;
+    padding: 5px;
+    transition: 0.25s ease;
+}
+.settingsFileSelSVG {
+    width: 20px;
+    height: 20px;
+    fill: white;
+}
+
+/* Disabled text field which stores the selected file path. */
+.settingsFileSelVal {
+    border-radius: 0px !important;
+    width: 100%;
+    padding: 5px 10px;
+    font-size: 12px;
+    height: 30px;
+}
+
+/* File selection button. */
+.settingsFileSelButton {
+    border: 0px;
+    border-radius: 0px 999px 999px 0px;
+    font-size: 12px;
+    padding: 0px 5px;
+    cursor: pointer;
+    background: var(--line-strong);
+    transition: 0.25s ease;
+    white-space: nowrap;
+    outline: none;
+}
+.settingsFileSelButton:hover,
+.settingsFileSelButton:focus {
+}
+.settingsFileSelButton:active {
+    color: var(--text-2);
+}
+
+/* Description for the file selector. */
+/* The distribution.json url (Launcher tab). */
+#settingsDistroUrl {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 89%;
+    margin-bottom: 20px;
+}
+.settingsDistroUrlRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+#settingsContainer #settingsDistroUrlInput {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    box-sizing: border-box;
+}
+.settingsDistroUrlReset {
+    border: 1px solid var(--line-strong);
+    background: var(--glass-hover);
+    color: var(--text-1);
+}
+.settingsDistroUrlReset:hover:not(:disabled),
+.settingsDistroUrlReset:focus-visible {
+    background: var(--accent-soft);
+}
+.settingsDistroUrlWarn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 90, 90, 0.45);
+    background: rgba(255, 70, 70, 0.12);
+    color: #ff7a7a;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+.settingsDistroUrlWarn svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.settingsDistroUrlWarn strong {
+    color: #ff5c5c;
+}
+.settingsDistroUrlStatus {
+    font-size: 12px;
+    color: var(--danger);
+}
+.settingsFileSelDesc {
+    font-size: 10px;
+    margin: 20px 0px;
+    color: lightgrey;
+    width: 89%;
+}
+.settingsFileSelDesc strong {
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+
+/* * *
+* Settings View (Account Tab)
+* * */
+
+.settingsAuthAccountTypeContainer {
+    display: flex;
+    width: 75%;
+    flex-direction: column;
+}
+
+.settingsAuthAccountTypeHeader {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 0px;
+    border-bottom: 1px solid #ffffff85;
+    margin-bottom: 30px;
+}
+
+.settingsAuthAccountTypeHeaderLeft {
+    display: flex;
+    column-gap: 5px;
+}
+
+/* Settings add account button styles. */
+.settingsAddAuthAccount {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 2px 0px;
+    color: var(--text-1);
+    cursor: pointer;
+    outline: none;
+    transition: 0.25s ease;
+}
+.settingsAddAuthAccount:hover,
+.settingsAddAuthAccount:focus {
+}
+.settingsAddAuthAccount:active {
+    color: var(--text-2);
+}
+.settingsAddAuthAccount:disabled {
+    color: var(--text-2);
+    pointer-events: none;
+}
+
+/* Auth account list container styles. */
+.settingsCurrentAccounts {
+    margin-bottom: 5%;
+}
+.settingsCurrentAccounts > .settingsAuthAccount:not(:last-child) {
+    margin-bottom: 10px;
+}
+.settingsCurrentAccounts > .settingsAuthAccount:not(:first-child) {
+    margin-top: 10px;
+}
+
+/* Auth account shared styles. */
+.settingsAuthAccount {
+    display: flex;
+    background: var(--glass-sunk);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line-strong);
+}
+
+/* Left hand side of an auth account element, for the skin image. */
+.settingsAuthAccountLeft {
+    padding: 5px 5px 5px 20px;
+}
+
+/* Image of the auth account's skin. */
+.settingsAuthAccountImage {
+    height: 115px;
+}
+
+/* Right hand side of the auth account, for info + actions. */
+.settingsAuthAccountRight {
+    display: flex;
+    width: 100%;
+}
+
+/* Account details container. */
+.settingsAuthAccountDetails {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 20px;
+    width: 100%;
+}
+.settingsAuthAccountDetails > *:not(:last-child) {
+    margin-bottom: 20px;
+}
+
+/* Account detail element styles. */
+.settingsAuthAccountDetailPane {
+    display: flex;
+    flex-direction: column;
+}
+.settingsAuthAccountDetailTitle {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: bold;
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+.settingsAuthAccountDetailValue {
+    font-size: 14px;
+    -webkit-user-select: initial;
+}
+
+/* Account actions container. */
+.settingsAuthAccountActions {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 10px;
+}
+
+/* Account select button shared styles. */
+.settingsAuthAccountSelect {
+    opacity: 0;
+    border: none;
+    white-space: nowrap;
+    background: none;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    outline: none;
+    transition: 0.25s ease;
+}
+.settingsAuthAccountSelect:hover:not([selected]),
+.settingsAuthAccountSelect:focus:not([selected]) {
+    cursor: pointer;
+}
+.settingsAuthAccount:hover .settingsAuthAccountSelect:not([selected]),
+.settingsAuthAccountSelect[selected] {
+    opacity: 1;
+}
+.settingsAuthAccountSelect[selected] {
+    pointer-events: none;
+}
+
+/* Account logout button shared styles. */
+.settingsAuthAccountLogOut {
+    opacity: 0;
+    border: 1px solid rgb(241, 55, 55);
+    color: rgb(241, 55, 55);
+    background: none;
+    font-size: 12px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    transition: 0.25s ease;
+    cursor: pointer;
+    outline: none;
+}
+.settingsAuthAccountLogOut:hover,
+.settingsAuthAccountLogOut:focus {
+    box-shadow: 0px 0px 20px rgb(241, 55, 55);
+    background: rgba(241, 55, 55, 0.25);
+}
+.settingsAuthAccountLogOut:active {
+    box-shadow: 0px 0px 20px rgb(185, 47, 47);
+    background: rgba(185, 47, 47, 0.25);
+    border: 1px solid rgb(185, 47, 47);
+    color: rgb(185, 47, 47);
+}
+.settingsAuthAccount:hover .settingsAuthAccountLogOut {
+    opacity: 1;
+}
+
+/* * *
+* Settings View (Minecraft Tab)
+* * */
+
+/* Game resolution UI elements. */
+#settingsGameResolutionContainer {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    width: 75%;
+}
+#settingsGameResolutionContent {
+    display: flex;
+    align-items: center;
+    padding-top: 10px;
+}
+#settingsGameResolutionCross {
+    color: var(--text-3);
+    padding: 0px 15px;
+}
+#settingsGameWidth,
+#settingsGameHeight {
+    padding: 7.5px 5px;
+    width: 75px;
+}
+
+/* * *
+* Settings View (Mods Tab)
+* * */
+
+/* Main content container for the mod elements; as wide as the other tabs' rows. */
+#settingsModsContainer {
+    width: 88%;
+}
+
+/* Section titles, like the Appearance tab's. */
+.settingsModsHeader {
+    margin: 26px 0px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+
+/* Lists: one bordered card, rows split by hairlines. */
+#settingsReqModsContent,
+#settingsOptModsContent,
+#settingsDropinModsContent,
+.settingsPackList {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--line);
+    background: var(--glass-sunk);
+    overflow: hidden;
+    color: var(--text-1);
+}
+#settingsReqModsContent:empty,
+#settingsOptModsContent:empty,
+#settingsDropinModsContent:empty {
+    display: none;
+}
+/* An empty section only shows its title when nothing explains it. */
+#settingsOptModsContainer:has(#settingsOptModsContent:empty),
+#settingsReqModsContainer:has(#settingsReqModsContent:empty) {
+    display: none;
+}
+
+/* Mod rows. */
+.settingsMod,
+.settingsDropinMod {
+    padding: 0px 14px 0px 16px;
+}
+.settingsMod + .settingsMod,
+.settingsDropinMod + .settingsDropinMod {
+    border-top: 1px solid var(--line);
+}
+.settingsSubMod {
+    margin-left: 18px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+}
+
+/* Main content container for mod element information. */
+.settingsModContent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    transition: opacity 0.25s ease;
+}
+
+/* Wrapper container for the left side of a mod element. */
+.settingsModMainWrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* Mod enabled/disabled status. */
+.settingsModStatus {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--danger);
+    transition: background-color 0.25s ease;
+}
+
+/* Mod, shaderpack and resource pack icon, sized like the mods dialog. */
+.settingsBaseMod:not([enabled]) > .settingsModContent .settingsModIcon {
+    opacity: 0.5;
+}
+
+/* Mod details container. */
+.settingsModDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.settingsModName {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The version of the mod. */
+.settingsModVersion {
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Disabled toggleswitch for required mods. */
+.toggleSwitch[reqmod] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Set the status color of an enabled mod. */
+.settingsBaseMod[enabled] > .settingsModContent > .settingsModMainWrapper > .settingsModStatus {
+    background-color: var(--ok);
+}
+
+/* Add opacity to submods of a disabled mod. */
+.settingsBaseMod:not([enabled]) > .settingsSubModContainer .settingsModContent {
+    opacity: 0.5;
+}
+
+/* Wrapper container for all submods. */
+.settingsSubModContainer {
+    padding-bottom: 8px;
+}
+
+/* Buttons to open the drop-in mods, shaderpacks and resource packs folders.
+   They also take files dropped on them. */
+.settingsPackAddButton {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    padding: 0px 18px;
+    margin-bottom: 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-l);
+    background: transparent;
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+.settingsPackAddButton:before {
+    content: '+';
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    color: var(--accent-hi);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+}
+.settingsPackAddButton:hover,
+.settingsPackAddButton:focus-visible,
+.settingsPackAddButton[drag] {
+    background: var(--glass-hover);
+    border-color: var(--accent-line);
+}
+/* Refresh instructions on the file system buttons, pushed to the right. */
+#settingsDropinRefreshNote,
+.settingsPackAddNote {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+/* Button to remove drop-in mods. */
+.settingsDropinRemoveButton {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--danger);
+    cursor: pointer;
+    outline: none;
+    transition: opacity 160ms ease;
+}
+.settingsDropinRemoveButton:hover,
+.settingsDropinRemoveButton:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.settingsDropinRemoveButton:active {
+    opacity: 0.7;
+}
+
+/* Shaderpack and resource pack descriptions. */
+.settingsPackDesc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin: -4px 0px 10px;
+    color: var(--text-2);
+}
+
+/* Shown in a pack list with nothing in it. */
+.settingsPackList[empty] {
+    border-style: dashed;
+    background: none;
+}
+.settingsPackEmpty {
+    padding: 14px 16px;
+    font-size: 12.5px;
+    color: var(--text-3);
+}
+
+/* * *
+* Settings View (Modpacks Tab)
+* * */
+
+#mpContainer {
+    width: 88%;
+}
+#mpContainer [hidden] {
+    display: none !important;
+}
+
+/* Install progress, pinned above the lists while it matters. */
+#mpTask {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+}
+#mpTask[state="error"] {
+    border-color: rgba(255, 154, 154, 0.45);
+    background: var(--danger-soft);
+}
+#mpTask[state="warn"] {
+    border-color: rgba(255, 210, 122, 0.45);
+    background: rgba(255, 210, 122, 0.1);
+}
+.mpTaskHead,
+.mpTaskFoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+#mpTaskTitle {
+    font-size: 14px;
+    font-weight: 600;
+}
+#mpTaskPercent {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+}
+.mpTaskBar {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+}
+#mpTaskFill {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    bottom: 0px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+#mpTask[indeterminate] #mpTaskFill {
+    width: 30% !important;
+    animation: mp-indeterminate 1.2s ease-in-out infinite;
+}
+#mpTask[state] .mpTaskBar {
+    display: none;
+}
+@keyframes mp-indeterminate {
+    from { left: -30%; }
+    to { left: 100%; }
+}
+#mpTaskDetail {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+}
+#mpTaskDetail {
+    flex: 1;
+    min-width: 0;
+}
+#mpTaskDetail p {
+    margin: 0px 0px 6px;
+}
+#mpTaskDetail p:last-child {
+    margin-bottom: 0px;
+}
+.mpFiles summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+/* Why a file is missing, e.g. "HTTP 403". */
+.mpFileNote {
+    color: var(--text-3, var(--text-2));
+    opacity: 0.8;
+    font-size: 11.5px;
+}
+.mpTaskError {
+    color: #ff9a9a;
+}
+/* Files the install left out, each linked to its download page. */
+.mpMissing {
+    max-height: 132px;
+    overflow-y: auto;
+    margin: 6px 0px;
+    padding-left: 18px;
+}
+.mpMissing a {
+    color: var(--text-1);
+}
+.mpMissing a:hover {
+    color: var(--accent);
+}
+#mpTaskSecondary,
+#mpTaskAction {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Add: import card and the version form, side by side. */
+#mpAddGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 10px;
+}
+.mpCard {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--line);
+    background: var(--glass-sunk);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    text-align: left;
+}
+.mpCardTitle {
+    font-size: 14px;
+    font-weight: 600;
+}
+.mpCardDesc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+}
+.mpCardDesc a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+.mpCardDesc a:hover {
+    text-decoration: underline;
+}
+.mpImport {
+    justify-content: center;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    background: transparent;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+.mpImport svg {
+    width: 28px;
+    height: 28px;
+    padding: 8px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    fill: none;
+    stroke: var(--accent-hi);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.mpImport:hover:not(:disabled),
+.mpImport:focus-visible,
+.mpImport[drag] {
+    background: var(--glass-hover);
+    border-color: var(--accent-line);
+}
+.mpImport:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.mpFiles {
+    width: 100%;
+    min-width: 0;
+}
+.mpFilesChip {
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+}
+.mpFilesChip[hidden] {
+    display: none;
+}
+.mpFilesChip > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--accent-hi);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+.mpFilesText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+#mpFilesName {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-1);
+}
+#mpFilesNote {
+    font-size: 12px;
+    color: var(--text-2);
+}
+#mpFilesNote[data-state=failed] {
+    color: var(--text-1);
+}
+#mpFilesClear {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0px;
+    border: 0px;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+#mpFilesClear svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+#mpFilesClear:hover,
+#mpFilesClear:focus-visible {
+    background: var(--glass-hover);
+}
+#mpFilesClear:hover svg {
+    stroke: var(--text-1);
+}
+#mpVersion[drag] {
+    border-color: var(--accent-line);
+    background: var(--glass-hover);
+}
+.mpFormRow {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+.mpField {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+.mpField > span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.mpFieldGrow {
+    flex: 1;
+}
+#mpContainer input[type=text] {
+    box-sizing: border-box;
+    height: 36px;
+    width: 100%;
+}
+.mpSelect {
+    height: 36px;
+    min-width: 150px;
+    padding: 0px 34px 0px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: var(--glass-sunk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='white' stroke-opacity='0.7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 16px;
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+.mpSelect:focus {
+    border-color: var(--accent-line);
+}
+.mpSelect:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.mpSelect option {
+    background: var(--basalt-1);
+    color: var(--text-1);
+}
+
+/* Buttons: accent pill, a small and a quiet variant. */
+.mpButton {
+    flex: none;
+    height: 36px;
+    padding: 0px 18px;
+    border-radius: var(--radius-pill);
+    border: 0px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 160ms ease, opacity 160ms ease;
+}
+.mpButton:hover:not(:disabled),
+.mpButton:focus-visible {
+    background: var(--accent-hi);
+}
+.mpButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.mpButtonSmall {
+    height: 30px;
+    padding: 0px 14px;
+    font-size: 12.5px;
+}
+.mpButtonQuiet {
+    display: block;
+    margin: 10px auto 0px;
+    border: 1px solid var(--line-strong);
+    background: var(--glass-hover);
+    color: var(--text-1);
+}
+.mpButtonQuiet:hover:not(:disabled),
+.mpButtonQuiet:focus-visible {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+/* Browse bar: source switch and search. */
+#mpBrowseBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+#mpSearch {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+#mpSearch svg {
+    position: absolute;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+#mpContainer #mpSearchInput {
+    height: 42px;
+    padding-left: 40px;
+}
+#mpCurseForgeKey {
+    margin-bottom: 10px;
+}
+
+/* Rows of the installed and search lists. */
+.mpRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 0px 10px 0px 14px;
+}
+.mpRow + .mpRow {
+    border-top: 1px solid var(--line);
+}
+.mpRow[selected] {
+    background: var(--accent-soft);
+}
+.mpTile {
+    width: 36px;
+    height: 36px;
+}
+/* A tile that opens the icon picker (mpPickIcon). */
+.mpTilePick {
+    padding: 0px;
+    border: 0px;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+.mpTilePick:hover,
+.mpTilePick:focus-visible {
+    outline: none;
+    transform: scale(1.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 2px var(--accent);
+}
+.mpIconPicker {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+}
+.mpIconGrid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    /* Up to three rows, then it scrolls. The padding leaves room for the
+       selection ring and the hover zoom. */
+    max-height: 176px;
+    overflow-y: auto;
+    padding: 6px;
+    margin: -6px;
+}
+.mpIconGrid::-webkit-scrollbar {
+    width: 8px;
+}
+.mpIconGrid::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0px;
+}
+.mpIconGrid::-webkit-scrollbar-thumb {
+    border: 2.5px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.28) padding-box;
+}
+.mpIconGrid::-webkit-scrollbar-thumb:hover,
+.mpIconGrid::-webkit-scrollbar-thumb:active {
+    background: var(--accent) padding-box;
+}
+.mpIconOption {
+    padding: 0px;
+    border: 0px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+.mpIconOption {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-size: cover;
+}
+.mpIconOption:hover {
+    transform: scale(1.06);
+}
+.mpIconOption:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+/* Add a picture: a dashed +. */
+.mpIconUpload {
+    color: var(--text-2);
+    background: transparent;
+    box-shadow: none;
+    border: 1.5px dashed var(--line-strong);
+    box-sizing: border-box;
+}
+.mpIconUpload:hover {
+    color: var(--text-1);
+    border-color: var(--accent);
+}
+.mpIconUpload svg {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.mpIconOption[hidden] {
+    display: none;
+}
+.mpIconOption[selected] {
+    box-shadow: 0 0 0 2px rgba(2, 26, 48, 0.7), 0 0 0 4px var(--accent);
+}
+/* Framing a picture of the user's own (mpCropIcon), over the icon picker. */
+.mpCropLayer {
+    position: fixed;
+    top: var(--frame-height);
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(1, 10, 20, 0.45);
+}
+.mpCropDialog {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 340px;
+    box-sizing: border-box;
+    padding: 24px 26px 20px;
+    border-radius: var(--radius-panel);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 360ms var(--ease-out) both;
+}
+.mpCropTitle {
+    font-size: 19px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.3;
+}
+.mpCropHint {
+    margin-top: -6px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-3);
+}
+.mpCropStage {
+    position: relative;
+    align-self: center;
+    width: 280px;
+    height: 280px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: rgba(1, 10, 20, 0.5);
+    cursor: grab;
+    touch-action: none;
+}
+.mpCropStage:active {
+    cursor: grabbing;
+}
+/* The icon's backdrop (packicons.js BACKDROP) inside the circle. */
+.mpCropBackdrop {
+    position: absolute;
+    inset: 30px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #004477 0%, #021a30 100%);
+}
+.mpCropImage {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    max-width: none;
+    pointer-events: none;
+    -webkit-user-select: none;
+}
+.mpCropImage[pixel] {
+    image-rendering: pixelated;
+}
+/* Dims everything outside the circle and rings it. */
+.mpCropHole {
+    position: absolute;
+    inset: 30px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 200px rgba(2, 14, 28, 0.66), inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+}
+.mpCropZoom {
+    width: 100%;
+    margin: 0px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.mpCropActions {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+.mpCropDone {
+    height: 38px;
+    padding: 0px 18px;
+    font-size: 12.5px;
+}
+.mpRowText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.mpRowName {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mpRowMeta {
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Installed packs: the selected one as on the Mods tab, the rest in a list under it. */
+.mpPackCards {
+    position: relative;
+}
+.mpPackCard {
+    width: 100%;
+    margin: 0px;
+}
+.mpPackCards[open] .mpPackCard {
+    border-color: var(--accent-line);
+}
+.mpPackCard .settingsSelServTile {
+    flex: none;
+}
+.mpPackCard .serverListingDescription {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.mpSwitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.mpSwitch svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 160ms ease;
+}
+.mpSwitch[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+.mpPackMenu {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+    padding: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--line-strong);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.mpPackOption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    outline: none;
+}
+.mpPackOption:hover,
+.mpPackOption:focus-visible {
+    background: var(--glass-hover);
+}
+.mpPackOption[selected] {
+    background: var(--accent-soft);
+}
+.mpPackOption .serverListingDetails {
+    flex: 1;
+}
+.mpActionGap {
+    width: 30px;
+    flex: none;
+}
+.mpPackOption[packHidden]:not([selected]) .serverListingName {
+    color: var(--text-2);
+}
+.mpPackActions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.mpPackBadge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: default;
+}
+.mpPackBadgeHidden {
+    border-style: dashed;
+    color: var(--text-3);
+}
+/* The pack's own logo in the icon picker. */
+.mpIconOriginal .serverListTile {
+    width: 100%;
+    height: 100%;
+    box-shadow: none;
+}
+/* Hidden from the pack pickers: the eye is struck through and lit. */
+.mpHidden {
+    color: var(--accent-hi);
+}
+.mpRemove:hover,
+.mpRemove:focus-visible {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.mpResult {
+    align-items: flex-start;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.mpResult .mpButton {
+    align-self: center;
+}
+/* Doubled class: .modIcon comes later in this file. */
+.mpResultIcon.modIcon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 16px;
+}
+.mpResultTitle {
+    align-self: flex-start;
+    max-width: 100%;
+    text-decoration: none;
+}
+.mpResultTitle:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.mpResultDesc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.mpResultMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-3);
+}
+.mpChip {
+    height: 20px;
+    padding: 0px 8px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-hi);
+    font-size: 11px;
+    font-weight: 600;
+}
+.mpChip[unsupported] {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-3);
+}
+
+/* Main select container. */
+.settingsSelectContainer {
+    position: relative;
+    width: 50%;
+}
+
+/* Div which displays the selected option. */
+.settingsSelectSelected {
+    border-radius: var(--radius-pill);
+    border-width: 1px;
+    font-size: 14px;
+    padding: 6px 16px;
+}
+
+/* Style the arrow inside the select element. */
+.settingsSelectSelected:after {
+    position: absolute;
+    content: "";
+    top: calc(50% - 3px);
+    right: 10px;
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-color: var(--line-strong) transparent transparent transparent;
+}
+
+/* Point the arrow upwards when the select box is open (active). */
+.settingsSelectSelected.select-arrow-active:after {
+    border-color: transparent transparent var(--line-strong) transparent;
+    top: 7px;
+}
+.settingsSelectSelected.select-arrow-active {
+    border-radius: 18px 18px 0px 0px;
+}
+
+/* Options content container. */
+.settingsSelectOptions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    max-height: 300%;
+    overflow-y: scroll;
+    border: 1px solid var(--line-strong);
+    border-top: none;
+    border-radius: 0px 0px 18px 18px;
+}
+/* Hide the items when the select box is closed. */
+.settingsSelectOptions[hidden] {
+    display: none;
+}
+.settingsSelectOptions::-webkit-scrollbar {
+    width: 2px;
+}
+.settingsSelectOptions::-webkit-scrollbar-track {
+    display: none;
+}
+.settingsSelectOptions::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px var(--line);
+}
+
+/* Shared styles between options and selection div. */
+.settingsSelectOptions div,
+.settingsSelectSelected {
+    background: var(--glass-sunk);
+    border-style: solid;
+    border-color: var(--line-strong);
+    color: var(--text-1);
+    cursor: pointer;
+}
+.settingsSelectOptions div {
+    border-width: 0px 0px 1px 0px;
+    font-size: 12px;
+    padding: 4px 16px;
+}
+.settingsSelectOptions div:last-child {
+    border-bottom: none;
+}
+
+/* Hover + selected styles. */
+.settingsSelectOptions div:hover, .settingsSelectOptions div[selected] {
+    background-color: var(--line) !important;
+}
+
+/* * *
+* Settings View (Java Tab)
+* * */
+
+/* Style links on the Java tab. */
+#settingsTabJava a,
+.settingsChangelogText a {
+    color: var(--accent-hi);
+    transition: 0.25s ease;
+    outline: none;
+}
+#settingsTabJava a:hover,
+#settingsTabJava a:focus,
+.settingsChangelogText a:hover,
+.settingsChangelogText a:focus {
+    color: var(--text-2);
+}
+#settingsTabJava a:active,
+.settingsChangelogText a:active {
+    color: var(--text-3);
+}
+
+/* Main container for memory management. */
+#settingsMemoryContainer {
+    width: 75%;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+}
+
+/* Memory management title. */
+#settingsMemoryTitle {
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Memory management content. */
+#settingsMemoryContent {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+#settingsMemoryContentLeft {
+    width: 69%;
+}
+#settingsMemoryContentRight {
+    display: flex;
+    align-items: center;
+    margin-right: 10%;
+}
+
+/* Header for memory sliders. */
+.settingsMemoryHeader {
+    font-size: 14px;
+}
+
+/* Wrapper container for a memory slider and label. */
+.settingsMemoryActionContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Label which displays a memory slider's value. */
+.settingsMemoryLabel {
+    font-size: 14px;
+    margin-right: 2%;
+}
+
+/* Range sliders for min and max memory settings. */
+#settingsMaxRAMRange,
+#settingsMinRAMRange {
+    width: 85%;
+}
+
+/* Memory status elements. */
+#settingsMemoryStatus {
+    display: flex;
+    flex-direction: column;
+}
+#settingsMemoryStatus > .settingsMemoryStatusContainer:not(:last-child){
+    margin-bottom: 50%;
+}
+.settingsMemoryStatusContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.settingsMemoryStatusTitle {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: bold;
+}
+.settingsMemoryStatusValue {
+    color: lightgrey;
+    font-size: 16px;
+}
+
+/* Description for memory management. */
+#settingsMemoryDesc {
+    font-size: 10px;
+    margin: 20px 0px;
+    color: lightgrey;
+    font-weight: bold;
+}
+
+/* Status text which displays details on the selected executable. */
+#settingsJavaExecDetails {
+    font-weight: bold;
+    color: var(--text-3);
+    font-size: 12px;
+}
+
+/* Main container for the JVM options setting. */
+#settingsJVMOptsContainer {
+    width: 75%;
+}
+
+/* JVM options title. */
+#settingsJVMOptsTitle {
+    margin-bottom: 10px;
+}
+
+/* Wrapper container for the actionable elements. */
+#settingsJVMOptsContent {
+    display: flex;
+    width: 90%;
+}
+
+/* Text field to input the JVM options. */
+#settingsJVMOptsVal {
+    border-radius: 0px 999px 999px 0px !important;
+    width: 100%;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+#settingsJVMOptsContent:focus-within > .settingsJavaIcon {
+    background: var(--accent-line);
+}
+
+/* Description for the JVM options setting. */
+#settingsJVMOptsDesc {
+    font-size: 10px;
+    margin: 20px 0px;
+    color: lightgrey;
+    font-weight: bold;
+    width: 89%;
+}
+
+/* * *
+* Settings View (Launcher Tab)
+* * */
+
+/* Tailored style for the data directory header. */
+#settingsDataDirTitle {
+    margin-bottom: 10px;
+}
+
+/* * *
+* Settings View (About Tab)
+* * */
+
+/* Main about content container. */
+#settingsAboutCurrentContainer {
+    display: flex;
+    flex-direction: column;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    width: 75%;
+    margin-bottom: 20px;
+}
+
+/* About content. */
+#settingsAboutCurrentContent {
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+/* About header elements. */
+#settingsAboutCurrentHeadline {
+    display: flex;
+    align-items: center;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--line-strong);
+}
+#settingsAboutLogo {
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+}
+#settingsAboutTitle {
+    font-size: 23px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    padding-left: 10px;
+}
+
+/* Current version container. */
+#settingsAboutCurrentVersion {
+    display: flex;
+    align-items: center;
+    padding-top: 10px;
+}
+
+/* Checkmark next to the version information. */
+#settingsAboutCurrentVersionCheck {
+    border-radius: 50%;
+    background: var(--ok);
+    text-align: center;
+    font-weight: bold;
+    margin: 11px 12px;
+    color: var(--text-1);
+    height: 15px;
+    width: 15px;
+    font-size: 12px;
+    line-height: 17px;
+}
+
+/* Current version details container. */
+#settingsAboutCurrentVersionDetails {
+    margin-left: 10px;
+}
+
+/* Release type text. */
+#settingsAboutCurrentVersionTitle {
+    font-size: 12px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    color: var(--ok);
+    font-weight: bold;
+}
+
+/* Current version text. */
+#settingsAboutCurrentVersionLine {
+    font-size: 10px;
+    color: var(--text-3);
+    font-weight: bold;
+}
+
+/* About information links. */
+#settingsAboutButtons {
+    display: flex;
+    padding: 0px 15px;
+    margin-bottom: 5px;
+}
+.settingsAboutButton {
+    background: none;
+    border: none;
+    font-size: 10px;
+    color: var(--text-3);
+    padding: 0px 5px;
+    transition: 0.25s ease;
+    outline: none;
+    text-decoration: none;
+}
+.settingsAboutButton:hover,
+.settingsAboutButton:focus {
+    color: rgb(165, 165, 165);
+}
+.settingsAboutButton:active {
+    color: rgba(124, 124, 124, 0.75);
+}
+
+/* Main changelog container. */
+.settingsChangelogContainer {
+    display: flex;
+    flex-direction: column;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    width: 75%;
+    margin-bottom: 20px;
+}
+
+/* Changelog content container. */
+.settingsChangelogContent {
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+/* Changelog header container. */
+.settingsChangelogHeadline {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--line-strong);
+}
+/* Changelog header label. */
+.settingsChangelogLabel {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: bold;
+}
+
+/* Changelog text content container. */
+.settingsChangelogText {
+    font-size: 12px;
+}
+
+/* Styles for the changelog elements. */
+.settingsChangelogText p {
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+.settingsChangelogText blockquote {
+    border-left: 0.25em solid rgba(126, 126, 126, 0.95);
+    margin: 0px;
+    padding: 0 0 0 1em;
+    color: rgba(255, 255, 255, 0.85);
+}
+.settingsChangelogText code {
+    padding: 0.1em 0.4em;
+    font-size: 85%;
+    background-color: var(--line);
+    color: var(--text-1);
+    border-radius: var(--radius-s);
+    font-family: var(--font-ui);
+}
+.settingsChangelogText li+li {
+    margin-top: .25em;
+}
+.settingsChangelogText a.commit-link {
+    font-weight: 400;
+    color: var(--text-1);
+    text-decoration: none;
+}
+.settingsChangelogText a.commit-link:hover {
+    text-decoration: underline !important;
+    text-decoration-color: black;
+}
+.settingsChangelogText tt {
+    padding: 0.1em 0.4em;
+    font-size: 86%;
+    background-color: var(--text-1);
+    border-radius: var(--radius-s);
+    color: black;
+    font-weight: bold;
+}
+.settingsChangelogText a.commit-link:hover tt {
+    text-decoration: underline;
+    text-decoration-color: black;
+}
+.settingsChangelogText .highlight {
+    background: rgba(0, 0, 0, 0.30);
+    user-select: initial;
+    padding: 5px 10px;
+}
+.settingsChangelogText .highlight pre {
+    margin: 0px;
+}
+
+/* Container for the changelog button. */
+.settingsChangelogActions {
+    padding: 0px 15px 5px 15px;
+}
+
+/* Open changelog on GitHub. */
+.settingsChangelogButton {
+    padding: 0px;
+}
+
+/* Update status, on the right of the version. */
+#settingsUpdateStatus {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding-right: 4px;
+    text-align: right;
+}
+#settingsUpdateTitle {
+    font-size: 12px;
+    color: var(--text-2);
+}
+#settingsUpdateTitle[available] {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Check for updates / install / download. */
+#settingsUpdateActionButton {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    border: 1px solid var(--line-strong);
+    color: var(--text-1);
+    background: var(--glass-hover);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+#settingsUpdateActionButton:hover,
+#settingsUpdateActionButton:focus-visible {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+#settingsUpdateActionButton:active {
+    background: var(--glass-sunk);
+}
+#settingsUpdateActionButton:disabled {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Settings View (Appearance tab)                                              *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Segmented control. */
+.apSegment {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.apSegment button {
+    height: 34px;
+    padding: 0px 14px;
+    border-radius: 9px;
+    border: 0px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+}
+.apSegment button:hover {
+    color: var(--text-1);
+    background: rgba(255, 255, 255, 0.08);
+}
+.apSegment button[selected] {
+    color: var(--text-1);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+}
+.apSegment button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.apSegment button:disabled:hover {
+    color: rgba(255, 255, 255, 0.72);
+    background: transparent;
+}
+.apLink {
+    padding: 0px;
+    border: 0px;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.apLink:hover {
+    color: var(--accent-hi);
+}
+.apLink[hidden] {
+    display: none;
+}
+
+/* Settings on the left, a live preview on the right. */
+.apLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+    align-items: start;
+    gap: 36px;
+    padding-right: 36px;
+}
+.apMain {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+}
+.apField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0px;
+    border-bottom: 1px solid var(--line);
+}
+.apFieldRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+.apField > .settingsFieldDesc {
+    margin-top: 0px;
+}
+.apCaps {
+    margin: 26px 0px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+
+/* Modpack list: one row per pack. */
+.apPackList {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--line);
+    background: var(--glass-sunk);
+    overflow: hidden;
+}
+.apPackRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 0px 8px 0px 12px;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+.apPackRow + .apPackRow {
+    border-top: 1px solid var(--line);
+}
+.apPackRow:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+.apPackRow[selected] {
+    background: rgba(0, 68, 119, 0.5);
+}
+.apPackRow .serverListTile {
+    width: 30px;
+    height: 30px;
+    font-size: 10.5px;
+}
+.apPackRowName {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.apPackRowMeta {
+    flex: none;
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+}
+.apEdit {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0px 8px 0px 10px;
+    border-radius: 8px;
+    border: 0px;
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+}
+.apEdit:hover {
+    color: var(--accent-hi);
+    background: rgba(255, 255, 255, 0.06);
+}
+.apEdit svg,
+.apDrawerClose svg,
+.apShotMark svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Preview. */
+.apPreview {
+    position: sticky;
+    top: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.apPreviewFrame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    background: var(--basalt-2);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), var(--shadow-float);
+}
+.apPreviewImg {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 600ms ease;
+}
+.apPreviewImg.apShown {
+    opacity: 1;
+}
+.apPreviewLabel {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(8, 10, 16, 0.7);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+}
+.apPreviewLabel[hidden] {
+    display: none;
+}
+.apPreviewFoot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.apPreviewCaption {
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--text-2);
+}
+.apDots {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 5px;
+}
+.apDots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.35);
+    transition: width 240ms var(--ease-out), background 240ms ease;
+}
+.apDots span[selected] {
+    width: 14px;
+    background: #ffffff;
+}
+
+/* Drawer: slides in over the right of settings to edit one modpack. */
+#apDrawerScrim {
+    position: absolute;
+    inset: 0px;
+    z-index: 10;
+    background: rgba(2, 14, 28, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 220ms ease, visibility 0s linear 220ms;
+}
+#apDrawer {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    z-index: 11;
+    width: min(420px, 48%);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: rgb(4, 24, 44);
+    border-left: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-float);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 280ms var(--ease-out), visibility 0s linear 280ms;
+}
+#settingsContainerRight[drawer] #apDrawerScrim {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 220ms ease, visibility 0s;
+}
+#settingsContainerRight[drawer] #apDrawer {
+    transform: none;
+    visibility: visible;
+    transition: transform 280ms var(--ease-out), visibility 0s;
+}
+.apDrawerHead {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 20px 14px;
+}
+#apDrawerTile {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+}
+.apDrawerTitle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+#apDrawerName {
+    font-size: 16px;
+    font-weight: var(--display-weight);
+    letter-spacing: -0.02em;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#apDrawerSub {
+    font-size: 12.5px;
+    color: var(--text-2);
+}
+.apDrawerClose {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+}
+.apDrawerClose:hover {
+    color: var(--text-1);
+    background: rgba(255, 255, 255, 0.08);
+}
+.apDrawerBody {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 20px 20px;
+}
+.apDrawerBody .apGroupHead {
+    margin-top: 12px;
+}
+.apDrawerFoot {
+    flex: none;
+    padding: 14px 20px 20px;
+}
+#apDrawerDone {
+    width: 100%;
+    height: 40px;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--accent-line);
+    background: var(--meridian-navy);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+#apDrawerDone:hover {
+    background: var(--meridian-face);
+}
+.apGroupHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.apGroupTitle {
+    font-size: 13.5px;
+    color: var(--text-2);
+}
+.apGroupTitle b {
+    font-weight: 700;
+    color: var(--text-1);
+}
+#apShotEmpty[hidden] {
+    display: none;
+}
+
+/* Picture grids, three to a row. */
+.apShotGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+.apShotGrid:empty {
+    display: none;
+}
+.apShot {
+    padding: 0px;
+    border: 0px;
+    background: transparent;
+    cursor: pointer;
+}
+.apShotPreview {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--basalt-2);
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    opacity: 0.45;
+    transition: opacity 220ms ease, box-shadow 200ms ease;
+}
+.apShot:hover .apShotPreview {
+    opacity: 0.75;
+}
+.apShot[selected] .apShotPreview {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--accent-line);
+}
+.apShotMark {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 14, 20, 0.45);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+    color: transparent;
+    transition: background 160ms ease, color 160ms ease;
+}
+.apShotMark svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.6;
+}
+.apShot[selected] .apShotMark {
+    background: var(--meridian-navy);
+    box-shadow: inset 0 0 0 1.5px var(--accent-hi);
+    color: #ffffff;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Wallpaper (app.ejs)                                                         *
+ *                                                                             *
+ * Layers are built by themeengine.js and cross-fade over 900ms. Scrims keep   *
+ * the top bar and the bottom block readable on any wallpaper.                 *
+ *                                                                             *
+ ******************************************************************************/
+
+#wallpaper {
+    position: fixed;
+    inset: 0px;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--basalt-0);
+}
+.wpLayer {
+    position: absolute;
+    inset: 0px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 900ms ease;
+}
+.wpLayer.wpShown {
+    opacity: 1;
+}
+/* Photos and screenshots: a decoded <img>, so the fade never shows a blank. */
+.wpImg {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Pictures drift in slowly, like a console's game backdrop. The timing
+   lives in wp-kenburns: the drift moves in small steps instead of every
+   frame (see there). */
+.wpLayer .wpImg {
+    transform-origin: 60% 50%;
+    animation: wp-kenburns 40s infinite alternate;
+}
+.wpLayer[still] .wpImg,
+html[noGpu] .wpLayer .wpImg {
+    animation: none;
+}
+#wallpaper.wpPaused .wpImg,
+body[settingsOpen] #wallpaper .wpImg {
+    animation-play-state: paused;
+}
+/* Under settings: a blurred copy of the wallpaper, drawn once by
+   themeengine.js at a fraction of the size and stretched. A live CSS blur
+   would be redone on every scrolled frame without GPU acceleration. */
+.wpBlur {
+    position: absolute;
+    inset: 0px;
+    /* Above wallpaper layers that fade in later. */
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 300ms ease;
+}
+.wpBlur.wpShown {
+    opacity: 1;
+}
+#wallpaperScrim {
+    position: fixed;
+    inset: 0px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(5, 7, 12, 0.38) 0px, rgba(5, 7, 12, 0) 160px),
+        linear-gradient(0deg, rgba(5, 7, 12, 0.58) 0px, rgba(5, 7, 12, 0) 320px);
+}
+body[kekeLanding] #wallpaper,
+body[kekeLanding] #wallpaperScrim {
+    display: none;
+}
+html[kekeLanding],
+body[kekeLanding],
+body[kekeLanding] #main {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+.bg-video {
+    position: fixed;
+    inset: var(--frame-height) 0 0;
+    z-index: 2;
+    display: none;
+    width: 100%;
+    height: calc(100% - var(--frame-height));
+    object-fit: cover;
+    background: transparent;
+    pointer-events: none;
+}
+body[kekeLanding] .bg-video {
+    display: block;
+}
+/* Each frame the wallpaper moves, every glass panel over it has to blur
+   it again: on a Retina screen at 120 Hz that kept the GPU busy and the
+   launcher stuttered. 10 steps a second still look smooth (a step is a
+   fraction of a pixel) at a tenth of the work. The stops follow ease-in-out,
+   which a single steps() timing can't. */
+@keyframes wp-kenburns {
+    0% { transform: scale(1); animation-timing-function: steps(40); }
+    10% { transform: scale(1.0006); animation-timing-function: steps(40); }
+    20% { transform: scale(1.0024); animation-timing-function: steps(40); }
+    30% { transform: scale(1.0056); animation-timing-function: steps(40); }
+    40% { transform: scale(1.01); animation-timing-function: steps(40); }
+    50% { transform: scale(1.015); animation-timing-function: steps(40); }
+    60% { transform: scale(1.02); animation-timing-function: steps(40); }
+    70% { transform: scale(1.0244); animation-timing-function: steps(40); }
+    80% { transform: scale(1.0276); animation-timing-function: steps(40); }
+    90% { transform: scale(1.0294); animation-timing-function: steps(40); }
+    100% { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wpImg {
+        animation: none !important;
+    }
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Landing View (landing.ejs)                                                  *
+ *                                                                             *
+ * Everything floats on the wallpaper: brand pill (top left), news / settings  *
+ * / account (top right), selected server (bottom left), the server dial      *
+ * (bottom centre) and the server list + Play (bottom right).                  *
+ *                                                                             *
+ ******************************************************************************/
+
+#landingContainer {
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: transparent !important;
+    --edge: 40px;
+    --dial-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Shared glass pill used across the top bar. */
+
+.topButton,
+#user_content,
+#mediaContent {
+    box-sizing: border-box;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+}
+
+#landingContainer > #upper {
+    position: absolute;
+    top: 26px;
+    left: var(--edge);
+    right: var(--edge);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    z-index: 5;
+}
+
+/* Brand: the logo mark and wordmark sit straight on the wallpaper. */
+#brandBlock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+}
+#image_seal_container {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+#image_seal {
+    width: 34px;
+    height: 34px;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+}
+#image_seal_container[update] {
+    cursor: pointer;
+}
+#image_seal_container[update]:before,
+#image_seal_container[update]:after {
+    cursor: pointer;
+    position: absolute;
+    content: '';
+    inset: 0px;
+    border-radius: 50%;
+    border: 2px solid var(--ok);
+    box-sizing: border-box;
+    animation: glow-grow 3s var(--ease-out) infinite;
+}
+#image_seal_container[update]:before {
+    animation-delay: 1.5s;
+}
+#updateAvailableTooltip {
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    background-color: var(--glass-strong);
+    border: 1px solid var(--line);
+    color: var(--ok);
+    border-radius: var(--radius-card);
+    padding: 5px 9px;
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 10px);
+    left: 0px;
+    font-weight: 600;
+    font-size: 12px;
+    transition: visibility 0s linear 0.2s, opacity 0.2s ease;
+}
+#image_seal_container[update]:hover #updateAvailableTooltip {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+@keyframes glow-grow {
+    0% { opacity: 0; transform: scale(1); }
+    30% { opacity: 1; }
+    100% { transform: scale(1.4); opacity: 0; }
+}
+#brandName {
+    font-size: 20px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-transform: lowercase;
+    color: var(--text-1);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Mojang status: a small dot beside the wordmark, explained on hover. */
+#mojangStatusWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    border-radius: var(--radius-pill);
+    cursor: help;
+    outline: none;
+}
+#mojangStatusWrapper:focus-visible {
+    box-shadow: 0 0 0 2px #ffffff;
+}
+#mojang_status_icon {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    color: var(--text-3);
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08), 0 0 10px currentColor;
+    transition: color 300ms ease;
+}
+#mojangStatusTooltip {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -12px;
+    z-index: 10;
+    width: 260px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: var(--radius-card);
+    background-color: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-float);
+    color: var(--text-1);
+    font-size: 12px;
+    cursor: default;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: visibility 0s linear 0.2s, opacity 0.2s ease, transform 0.2s var(--ease-out);
+}
+#mojangStatusWrapper:hover #mojangStatusTooltip,
+#mojangStatusWrapper:focus-visible #mojangStatusTooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+}
+#mojangStatusTooltipHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+#mojangStatusTooltipTitle {
+    font-size: 13px;
+    font-weight: 600;
+}
+#mojangStatusTooltipState {
+    font-size: 12px;
+    font-weight: 600;
+}
+#mojangStatusTooltipDesc {
+    margin: 4px 0px 8px;
+    line-height: 1.45;
+    color: var(--text-2);
+}
+#mojangStatusNEContainer {
+    display: flex;
+    align-items: center;
+    margin: 8px 0px 4px;
+}
+.mojangStatusNEBar {
+    height: 1px;
+    width: 100%;
+    background: var(--line);
+}
+#mojangStatusNETitle {
+    font-size: 10px;
+    padding: 0px 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    white-space: nowrap;
+}
+.mojangStatusContainer {
+    display: flex;
+    align-items: center;
+}
+.mojangStatusName {
+    width: 100%;
+    font-size: 12px;
+    line-height: 14px;
+    padding: 4px 0px;
+    color: var(--text-2);
+}
+.mojangStatusIcon {
+    margin-right: 8px;
+    font-size: 18px;
+    line-height: 14px;
+}
+
+/* Top right: news, settings, account. */
+#rightContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+/* Credit for the gallery wallpaper, under the top bar. Opens the Photon gallery. */
+#wallpaperCredit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 4px;
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    cursor: default;
+    outline: none;
+    transition: color 160ms ease;
+}
+#wallpaperCredit[linked] {
+    cursor: pointer;
+}
+#wallpaperCredit[hidden] {
+    display: none;
+}
+#wallpaperCredit:hover,
+#wallpaperCredit:focus-visible {
+    color: var(--text-1);
+}
+#wallpaperCredit svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+}
+.wallpaperCreditAuthor {
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 600;
+}
+#wallpaperCredit:hover .wallpaperCreditAuthor {
+    color: var(--text-1);
+}
+
+#topBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.topButton {
+    position: relative;
+    height: 44px;
+    padding: 0px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+.topButton:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.topButton[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.18);
+}
+.topButtonSquare {
+    width: 44px;
+    padding: 0px;
+    justify-content: center;
+}
+.topButtonIcon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+#settingsSVG {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.6;
+    transition: transform 400ms var(--ease-out);
+}
+#settingsMediaButton:hover #settingsSVG {
+    transform: rotate(45deg);
+}
+#settingsTooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0px;
+    visibility: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    padding: 5px 9px;
+    background-color: var(--glass-strong);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    font-size: 12px;
+    font-weight: 500;
+    transition: visibility 0s linear 0.2s, opacity 0.2s ease;
+}
+#settingsMediaButton:hover #settingsTooltip,
+#settingsMediaButton:focus-visible #settingsTooltip {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+/* Unread news: an accent badge on the News button. */
+#newsButtonAlert {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Account pill. */
+#user_content {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 8px 5px 6px;
+}
+#avatarContainer {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background-color: var(--accent-soft);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    image-rendering: pixelated;
+}
+#userIdentity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+#user_text {
+    font-size: 13px;
+    font-weight: 650;
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-user-select: initial;
+}
+#userAccountType {
+    color: var(--text-3);
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#changeProfileButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 32px;
+    margin-left: 2px;
+    padding: 0px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--glass-sunk);
+    color: var(--text-2);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+#changeProfileButton:hover {
+    color: var(--text-1);
+    background: var(--glass-hover);
+    border-color: var(--accent-line);
+}
+#changeProfileButton svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Social links: a small row under the top bar, hidden when none are set. */
+#mediaContent {
+    display: flex;
+    padding: 4px;
+}
+#mediaContent:not(:has(a:not([href="#"]))) {
+    display: none;
+}
+#externalMedia {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.mediaContainer {
+    display: flex;
+}
+.mediaContainer:has(a[href="#"]) {
+    display: none;
+}
+.mediaURL {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    transition: background 160ms ease;
+}
+.mediaURL:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.mediaSVG {
+    fill: var(--text-2);
+    height: 15px;
+    width: 18px;
+    transition: fill 160ms ease;
+}
+#linkURL:hover #linkSVG,
+#xURL:hover #xSVG {
+    fill: var(--text-1);
+}
+#instagramURL:hover #instagramSVG {
+    fill: url('#instaFill');
+}
+#youtubeURL:hover #youtubeSVG {
+    fill: #ff3b3b;
+}
+#discordURL:hover #discordSVG {
+    fill: #8b9cf7;
+}
+
+/* Selected server, bottom left. */
+#heroBlock {
+    position: absolute;
+    left: var(--edge);
+    bottom: var(--edge);
+    /* Runs up to the dial (520px wide, centred) with a gap before its tiles. */
+    width: calc(50% - 230px - var(--edge));
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 4;
+}
+#serverHero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    animation: riseIn 600ms var(--ease-out) both;
+}
+#serverHeroLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8);
+}
+#serverHeroLabel:before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
+}
+#serverHeroName {
+    font-size: 52px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    color: var(--text-1);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+    /* Wraps between whole words; fitHeroName() shrinks the size when a single word is too wide. */
+    max-width: 100%;
+    line-height: 1.05;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    word-break: normal;
+    padding-bottom: 0.08em;
+}
+#serverHeroMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.heroChip {
+    height: 28px;
+    padding: 0px 12px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    background: rgba(12, 14, 20, 0.44);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+}
+.heroChip:empty,
+.heroChip[hidden] {
+    display: none;
+}
+#serverHeroUpdate {
+    color: var(--accent);
+    border-color: rgba(125, 180, 230, 0.45);
+}
+/* Tells the player a pack they have got a new version. */
+#packUpdateToast,
+#launcherUpdateToast {
+    position: absolute;
+    top: calc(var(--edge) + 60px);
+    right: var(--edge);
+    z-index: 30;
+    width: 340px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 10px 14px 16px;
+    border-radius: 20px;
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+#packUpdateToast.packUpdateShown,
+#launcherUpdateToast.packUpdateShown {
+    opacity: 1;
+    transform: none;
+}
+#packUpdateToast[hidden],
+#launcherUpdateToast[hidden] {
+    display: none;
+}
+.packUpdateIcon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.packUpdateBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+.packUpdateTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+}
+.packUpdateText {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+}
+.packUpdateOpen {
+    margin-top: 6px;
+    height: 28px;
+    padding: 0px 12px;
+    border: 1px solid rgba(125, 180, 230, 0.45);
+    border-radius: var(--radius-pill);
+    background: rgba(125, 180, 230, 0.16);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.packUpdateOpen:hover {
+    background: rgba(125, 180, 230, 0.26);
+}
+.packUpdateOpen[hidden] {
+    display: none;
+}
+.packUpdateClose {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+.packUpdateClose:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+.packUpdateClose svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+/* Shown while the selected modpack's game is running. */
+#serverHeroRunning {
+    gap: 7px;
+    color: var(--ok);
+    border-color: rgba(126, 226, 160, 0.4);
+}
+#serverHeroRunning:before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+    animation: server-running-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes server-running-pulse {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}
+/* Status card row under the hero. */
+#heroFooter {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+/* Server + Mojang status card; hidden for local modpacks. */
+#statusCard[hidden] {
+    display: none;
+}
+#statusCard {
+    height: 40px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    padding: 0px 16px 0px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(12, 14, 20, 0.44);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+}
+#server_status_wrapper {
+    display: flex;
+    align-items: center;
+}
+#player_count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+#player_count:before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background: #ff9a9a;
+}
+#server_status_wrapper[online] #player_count:before {
+    background: #7ee2a0;
+}
+/* Server dial, bottom centre. Geometry lives in landing.js (SERVER_DIAL). */
+#serverDial {
+    position: absolute;
+    left: 50%;
+    bottom: 0px;
+    width: 520px;
+    height: 180px;
+    margin-left: -260px;
+    z-index: 3;
+    outline: none;
+    -webkit-user-select: none;
+    transition: opacity 300ms ease;
+}
+#landingContainer[dialHidden] #serverDial {
+    display: none;
+}
+#landingContainer[launching] #serverDial {
+    pointer-events: none;
+    opacity: 0.6;
+}
+#serverDialRing {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 520px;
+    height: 180px;
+    overflow: visible;
+    pointer-events: none;
+}
+#serverDialRing circle {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 1;
+}
+#serverDialTicks {
+    transform-origin: 260px 372px;
+}
+#serverDialBoundaries line {
+    stroke: var(--accent-hi);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.serverMenuHeading:has(#managePackFolders) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+#mpFolders { width: 96%; box-sizing: border-box; padding: 6px; }
+#mpFolders [hidden] { display: none !important; }
+#settingsTabFolders .settingsTabHeader { padding-right: 24px; }
+#mpFolderCreate { position: relative; padding: 12px; gap: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); box-sizing: border-box; margin-top: 42px; }
+#mpFolderCreateLabel { position: absolute; top: -28px; left: 0; font-size: 10.5px; font-weight: 650; letter-spacing: .08em; color: var(--text-2); }
+#mpFolderCreateButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; }
+#mpFolderCreateButton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+#mpFolderCreateButton:disabled { opacity: .45; cursor: default; }
+#mpFolders #mpFolderName { border-radius: 10px; height: 40px; }
+.mpFolderSummary { display: flex; justify-content: space-between; gap: 12px; margin: 28px 0 12px; color: var(--text-2); font-size: 12px; }
+#mpFolderHeading { font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.mpFolderHint { color: var(--text-2); font-size: 12.5px; line-height: 1.55; margin: 26px 0 0; }
+#mpFolderName, .mpFolderTitle { box-sizing: border-box; min-width: 0; color: var(--text-1); font: inherit; }
+#mpFolderName { width: 100%; }
+#mpFolderError { color: var(--danger); }
+.mpFolderSection { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass-strong); }
+.mpFolderRow { display: flex; align-items: center; gap: 12px; padding: 14px 12px; min-width: 0; }
+.mpFolderOrder { display: flex; flex-direction: column; flex: none; gap: 2px; }
+.mpFolderOrder .modFolder { width: 22px; height: 20px; }
+.mpFolderIcon { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(125,180,230,.18); color: var(--accent); display: grid; place-items: center; }
+.mpFolderIcon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mpFolderSection[data-kind="local"] .mpFolderIcon { color: #9bdcb6; background: rgba(155,220,182,.14); }
+.mpFolderSection[data-kind="custom"] .mpFolderIcon { color: #efb17a; background: rgba(239,177,122,.14); }
+.mpFolderHeading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.mpFolderTitleRow { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; gap: 8px; }
+.mpFolderTitle { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+input.mpFolderTitle { width: min(100%, 300px); height: 34px; }
+.mpFolderSystem { padding: 3px 8px; border-radius: 8px; background: var(--glass-hover); font-size: 10.5px; color: var(--text-2); font-weight: 600; }
+.mpFolderDescription { color: var(--text-2); font-size: 12px; line-height: 1.45; }
+.mpFolderActions { display: flex; align-items: center; flex: none; gap: 8px; }
+.mpFolderVisibility { position: relative; display: flex; align-items: center; gap: 10px; color: var(--text-1); font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 12px; white-space: nowrap; }
+.mpFolderVisibility input { position: absolute; right: 0; width: 36px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
+.mpFolderSwitch { width: 36px; height: 22px; box-sizing: border-box; border: 1px solid var(--line-strong); background: var(--glass-hover); border-radius: 20px; pointer-events: none; }
+.mpFolderSwitch::after { content: ''; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: var(--text-1); transition: transform 180ms var(--ease-out); }
+.mpFolderVisibility input:checked + .mpFolderSwitch { background: #3997df; }
+.mpFolderVisibility input:checked + .mpFolderSwitch::after { transform: translateX(14px); }
+.mpFolderVisibility input:focus-visible + .mpFolderSwitch { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+.mpFolderCollapse[aria-expanded="false"] svg { transform: rotate(180deg); }
+.mpFolderContents { border-top: 1px solid var(--line); }
+.mpFolderEmpty { display: block; padding: 14px 16px; margin: 14px 16px 14px 48px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+.mpFolderPack { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 48px; }
+.mpFolderPack + .mpFolderPack { border-top: 1px solid var(--line); }
+.mpFolderPack .serverListTile { width: 38px; height: 38px; }
+.mpFolderPackDetails { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.mpFolderPackMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-2); font-size: 12px; }
+.mpFolderVersion { padding: 2px 6px; border-radius: 5px; background: var(--glass-hover); color: var(--text-1); font-weight: 650; }
+.mpFolderSource { padding: 2px 7px; border: 1px solid var(--line-strong); border-radius: 5px; }
+.mpFolderSelect { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 140px; height: 38px; padding: 0 28px 0 12px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--glass-hover); color: var(--text-1); font-size: 12px; font-weight: 600; }
+.mpFolderSelect::after { content: ''; position: absolute; right: 12px; top: 14px; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.mpFolderSelect > svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.mpFolderSelect select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.mpFolderSelect:focus-within { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+.mpFolderSelect select option { color: var(--text-1); background: var(--basalt-1); }
+@media (max-width: 1100px) {
+    .mpFolderRow { flex-wrap: wrap; }
+    .mpFolderHeading { flex-basis: calc(100% - 100px); }
+    .mpFolderActions { width: 100%; justify-content: flex-end; }
+    .mpFolderPack { padding-left: 16px; }
+    .mpFolderEmpty { margin-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .mpFolderSwitch::after { transition: none; } }
+#serverDialTicksMinor {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.3);
+    stroke-width: 1;
+}
+#serverDialTicksMajor {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.6);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+.serverTile {
+    position: absolute;
+    padding: 0px;
+    border: 0px;
+    border-radius: 50%;
+    /* Not clipped: the icon and glyph are round themselves, and the update
+       rings grow out past the edge. */
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    background-size: cover;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 6px 18px rgba(0, 0, 0, 0.3);
+    /* Drawn at the selected size and placed with a transform each frame while
+       the dial turns (placeServerDial), so turning never re-runs layout. */
+    left: 0px;
+    top: 0px;
+    width: 72px;
+    height: 72px;
+    will-change: transform;
+    transition: box-shadow 300ms ease;
+}
+.serverTile[selected] {
+    cursor: default;
+    box-shadow: 0 0 0 3px rgba(2, 26, 48, 0.7), 0 0 0 5px var(--accent), 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.serverTile[far] {
+    pointer-events: none;
+}
+.serverTile[running]:not([selected]) {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 0 0 2px var(--ok), 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.serverTile[running][selected] {
+    box-shadow: 0 0 0 3px rgba(2, 26, 48, 0.7), 0 0 0 5px var(--ok), 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+/* A new version of the pack is out (landing.js, Pack updates): a green
+   badge with refresh arrows, the launcher update's colour, sitting on the
+   tile's edge at the top right. */
+.serverTile[update]::after {
+    content: '';
+    position: absolute;
+    /* Centred on the circle's edge at 45 degrees (14.6% in from the corner). */
+    top: calc(14.6% - 10px);
+    right: calc(14.6% - 10px);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23021a30' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 10A8 8 0 0 0 5.5 7.5M5 3.5V8h4.5M4.5 14a8 8 0 0 0 14 2.5M19 20.5V16h-4.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+    box-shadow: 0 0 0 2px rgba(2, 26, 48, 0.85), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.serverTile[hasIcon] .serverTileMono {
+    visibility: hidden;
+}
+/* Minecraft item icon for a pack with no logo (packicons.js). */
+.serverGlyph {
+    display: block;
+    /* Just inside the circle, so square icons keep their corners. */
+    width: 68%;
+    height: 68%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+/* The user's own picture: the whole tile, smoothly scaled. */
+.serverGlyph.serverGlyphFull {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    image-rendering: auto;
+    filter: none;
+}
+.serverTileIcon {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+/* The dial itself never draws a focus box; the selected tile shows focus. */
+#serverDial:focus,
+#serverDial:focus-visible,
+.serverTile:focus {
+    outline: none !important;
+}
+#serverDial:focus-visible .serverTile[selected] {
+    outline: 2px solid #ffffff;
+    outline-offset: 6px;
+}
+#serverDialNav {
+    position: absolute;
+    left: 0px;
+    right: 0px;
+    top: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    /* The strip spans the dial at the height of the outer tiles; only its
+       contents take clicks so those tiles stay clickable. */
+    pointer-events: none;
+}
+#serverDialNav > * {
+    pointer-events: auto;
+}
+.serverDialArrow {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    border: 0px;
+    background: transparent;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 160ms ease, opacity 160ms ease;
+}
+.serverDialArrow:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.serverDialArrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: transparent;
+}
+.serverDialArrow svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* Fixed width so the arrows never move with the name's length. */
+#serverDialCaption {
+    width: 200px;
+    flex: 0 0 200px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+}
+#serverDialName {
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#serverDialPos {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Server list + Play, bottom right. */
+#launchArea {
+    position: absolute;
+    right: var(--edge);
+    bottom: var(--edge);
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    z-index: 4;
+}
+#backgroundAudioToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms var(--ease-out), color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+#backgroundAudioToggle:hover:not(:disabled) {
+    background: var(--glass-hover);
+    transform: translateY(-1px);
+}
+#backgroundAudioToggle:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+#backgroundAudioToggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#backgroundAudioToggle svg > path:first-child {
+    fill: currentColor;
+    stroke: none;
+}
+#backgroundAudioToggle .audioMuteMark {
+    display: none;
+}
+#backgroundAudioToggle[aria-pressed="false"] .audioWaves {
+    display: none;
+}
+#backgroundAudioToggle[aria-pressed="false"] .audioMuteMark {
+    display: block;
+}
+#packCatalogRefresh {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 190px;
+}
+#refreshPackCatalogButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+#refreshPackCatalogButton:hover:not(:disabled) {
+    background: var(--glass-hover);
+    transform: translateY(-1px);
+}
+#refreshPackCatalogButton:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+#refreshPackCatalogButton svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#refreshPackCatalogButton[checking] svg {
+    animation: packCatalogRefreshSpin 900ms linear infinite;
+}
+#packCatalogRefreshStatus {
+    min-height: 12px;
+    max-width: 190px;
+    color: var(--text-2);
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+}
+@keyframes packCatalogRefreshSpin {
+    to { transform: rotate(360deg); }
+}
+#serverPicker {
+    position: absolute;
+    right: 0px;
+    bottom: calc(100% + 14px);
+    width: 190px;
+    height: 48px;
+}
+#landingContainer[dialHidden] #serverPicker {
+    width: 190px;
+}
+#server_select {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0px 14px 0px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-strong);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    text-align: left;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+#server_select:hover:not(:disabled),
+#serverPicker[open] #server_select {
+    background: rgba(12, 43, 74, 0.82);
+    border-color: var(--accent-line);
+}
+#server_select:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+#server_select > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--text-2);
+    transition: transform 200ms var(--ease-out);
+}
+#serverPicker[open] #server_select > svg {
+    transform: rotate(180deg);
+}
+
+/* Shared row anatomy: tile, name over meta, status. */
+.serverListTile {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.serverListTile[empty] {
+    display: none;
+}
+.serverListTile[hasIcon] .serverListTileMono {
+    visibility: hidden;
+}
+.serverListTileIcon {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.serverListText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.serverListName,
+.serverListMeta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.serverListName {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+}
+.serverListMeta {
+    font-size: 12px;
+    color: var(--text-2);
+}
+.serverListMeta:empty {
+    display: none;
+}
+
+/* The popover above the picker. */
+#serverMenu {
+    position: absolute;
+    right: 0px;
+    bottom: calc(100% + 10px);
+    width: max(100%, 340px);
+    max-height: min(460px, calc(100vh - 220px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px 10px;
+    border-radius: var(--radius-panel);
+    background: var(--glass-strong);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-float), var(--sheen);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px) scale(0.98);
+    transform-origin: bottom right;
+    transition: opacity 160ms ease, transform 220ms var(--ease-out), visibility 0s linear 220ms;
+    outline: none;
+}
+#serverPicker[open] #serverMenu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 160ms ease, transform 220ms var(--ease-out), visibility 0s;
+}
+.serverMenuHeading {
+    flex: none;
+    padding: 0px 8px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+#serverMenuList {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    /* The scrollbar sits in the menu's own padding, a little off the rows. */
+    margin-right: -8px;
+    padding-right: 4px;
+    /* Rows fade under the heading and the bottom edge while there is more to
+       scroll that way (fadeTop / fadeBottom, set in landing.js). */
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+}
+#serverMenuList[fadeTop] {
+    --fade-top: 22px;
+}
+#serverMenuList[fadeBottom] {
+    --fade-bottom: 22px;
+}
+#serverMenuList::-webkit-scrollbar {
+    width: 8px;
+}
+#serverMenuList::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0px;
+}
+/* A 3px glass thumb inside a transparent border; brighter while the list is
+   hovered, accent while dragged. */
+#serverMenuList::-webkit-scrollbar-thumb {
+    border: 2.5px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12) padding-box;
+}
+#serverMenuList:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.28) padding-box;
+}
+#serverMenuList::-webkit-scrollbar-thumb:hover,
+#serverMenuList::-webkit-scrollbar-thumb:active {
+    background: var(--accent) padding-box;
+}
+.serverMenuFolder + .serverMenuFolder {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+.serverMenuFolderHeading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px 8px;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+.serverMenuFolderHeading svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+.serverMenuFolderName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.serverListItem {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.serverListItem .serverListRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+.serverListItem .serverListRow .serverListTile {
+    width: 40px;
+    height: 40px;
+}
+.serverListUninstall {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--danger);
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+.serverListUninstall[hidden] {
+    display: none;
+}
+.serverListUninstall:hover:not(:disabled),
+.serverListUninstall:focus-visible {
+    border-color: var(--danger-soft);
+    background: var(--danger-soft);
+    outline: none;
+}
+.serverListUninstall:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.serverListUninstall svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.serverListRow[active] {
+    background: var(--glass-hover);
+}
+.serverListRow[selected] {
+    background: rgba(125, 180, 230, 0.12);
+}
+.serverListRow[selected] .serverListTile {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 2px var(--accent);
+}
+.serverListRunning {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 226, 160, 0.12);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ok);
+}
+.serverListRunning:before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+}
+.serverListRow[running] .serverListRunning {
+    display: flex;
+}
+.serverListRow[update] .serverListName::after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 7px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+#server_select[running] #serverPickerTile {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 2px var(--ok);
+}
+.serverListStatus {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+}
+.serverListRow[no-status] .serverListStatus {
+    display: none;
+}
+.serverListStatus:before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-3);
+}
+.serverListStatus[state="online"] {
+    color: var(--text-1);
+}
+.serverListStatus[state="online"]:before {
+    background: var(--ok);
+}
+.serverListStatus[state="offline"]:before {
+    background: var(--danger);
+}
+.serverListStatus[state="pending"]:before {
+    animation: server-status-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes server-status-pulse {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+#launch_button {
+    position: relative;
+    /* The progress ring sits just outside the pill. */
+    overflow: visible;
+    width: 150px;
+    height: 56px;
+    padding: 0px;
+    border: 0px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    letter-spacing: normal;
+    text-transform: none;
+    transition: transform 160ms ease, filter 160ms ease, background 600ms ease;
+}
+#launchAction {
+    position: relative;
+    display: flex;
+    flex: 0 0 150px;
+    height: 160px;
+    align-items: flex-end;
+    justify-content: center;
+}
+#launch_button:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+#launch_button:active {
+    transform: translateY(0px);
+}
+#launch_button:disabled:not([launching]) {
+    filter: grayscale(0.6) brightness(0.8);
+    transform: none;
+}
+/* The selected modpack is already running. */
+#launch_button[running]:disabled:not([launching]) {
+    filter: none;
+    background: rgba(126, 226, 160, 0.16);
+    color: var(--ok);
+    box-shadow: inset 0 0 0 1px rgba(126, 226, 160, 0.45), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+#launch_button[launching],
+#launch_button[launching]:disabled {
+    cursor: progress;
+    filter: none;
+    opacity: 1;
+    transform: none;
+}
+#launch_content,
+#launch_details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    max-width: 134px;
+}
+#launch_details {
+    display: none;
+}
+/* Set like the meridian wordmark (#brandName). */
+.launchLabel {
+    font-size: 20px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-transform: lowercase;
+}
+.launchSub {
+    max-width: 100%;
+    font-size: 10.5px;
+    font-weight: 500;
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.launchSub:empty {
+    display: none;
+}
+#launch_progress_label {
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+/* Launch step under the picker and the button, e.g. "Downloading files..". */
+#launchStatus {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0px;
+    right: 0px;
+    display: none;
+    padding: 0px 18px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#landingContainer[launching] #launchStatus {
+    display: block;
+}
+/* Progress ring around the pill while launching. */
+#launch_progress {
+    position: absolute;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+#launch_button[launching] #launch_progress {
+    opacity: 1;
+}
+#launch_progress path {
+    fill: none;
+    stroke-width: 3px;
+    stroke-linecap: round;
+}
+.launchRingTrack {
+    stroke: rgba(255, 255, 255, 0.16);
+}
+.launchRingFill {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 4px var(--accent-soft));
+}
+
+/* Narrow windows: drop the outer dial tiles so they clear the side blocks. */
+@media (max-width: 1239px) {
+    /* Only the neighbouring tiles remain, so the hero can come closer. */
+    #heroBlock {
+        width: calc(50% - 150px - var(--edge));
+    }
+    #serverPicker {
+        width: 190px;
+    }
+    #landingContainer[dialHidden] #serverPicker {
+        width: 190px;
+    }
+    /* Their opacity follows the turn in placeServerDial (landing.js). */
+    .serverTile[far],
+    .serverTile[edge] {
+        pointer-events: none;
+    }
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Mod and pack tiles (settings, modpacks)                                     *
+ *                                                                             *
+ ******************************************************************************/
+
+.modFolder {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0px;
+    border: 0px;
+    border-radius: var(--radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+.modFolder svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+}
+.modFolder:hover,
+.modFolder:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+.modFolder:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: transparent;
+}
+.modIcon {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--accent) var(--shade, 50%), #021a30);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+/* The mod's own icon covers the letter once it loads. */
+.modIcon img {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.modIcon[hasIcon] {
+    background: rgba(255, 255, 255, 0.06);
+    color: transparent;
+    text-shadow: none;
+}
+.modIcon[pixelated] img {
+    image-rendering: pixelated;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Landing View (News drawer)                                                  *
+ *                                                                             *
+ ******************************************************************************/
+
+#newsContainer {
+    position: absolute;
+    top: 82px;
+    right: var(--edge);
+    bottom: 112px;
+    width: 420px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    border-radius: var(--radius-panel);
+    background: rgba(12, 14, 20, 0.68);
+    backdrop-filter: blur(28px) saturate(140%);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    -webkit-user-select: initial;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+        opacity 220ms ease,
+        transform 220ms ease,
+        visibility 0s linear 220ms;
+}
+#landingContainer[news] > #newsContainer {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity 420ms var(--dial-ease),
+        transform 420ms var(--dial-ease),
+        visibility 0s linear 0s;
+}
+
+/* KekeCraft landing: keep the launch action over a full-window video. */
+#landingContainer {
+    isolation: isolate;
+}
+#landingContainer > #skinStudio {
+    position: absolute;
+    z-index: 3;
+}
+#landingContainer > #launchArea {
+    position: absolute;
+    z-index: 4;
+}
+#landingContainer > #upper {
+    position: absolute;
+    z-index: 5;
+}
+#landingContainer > #heroBlock,
+#landingContainer > #serverDial {
+    display: none;
+}
+#landingContainer > #upper > #left,
+#landingContainer #newsButton,
+#landingContainer #settingsMediaButton {
+    display: none;
+}
+#landingContainer > #upper > #right {
+    margin-left: auto;
+}
+
+#skinStudio {
+    position: absolute;
+    top: 50%;
+    left: var(--edge);
+    z-index: 3;
+    width: 300px;
+    box-sizing: border-box;
+    height: 400px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+#skinPlayerName {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 1;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    background: rgba(15, 20, 29, 0.62);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    backdrop-filter: blur(12px);
+}
+#skinPlayerName[hidden] {
+    display: none;
+}
+#skinViewerCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+@media (max-width: 1000px) {
+    #skinStudio {
+        left: 20px;
+        width: 250px;
+        height: 340px;
+    }
+}
+@media (max-width: 760px) {
+    #skinStudio {
+        top: auto;
+        bottom: 102px;
+        left: 14px;
+        width: 210px;
+        height: 280px;
+        transform: none;
+    }
+}
+@media (max-width: 520px) {
+    #skinStudio {
+        bottom: 92px;
+        width: 172px;
+        height: 220px;
+    }
+}
+
+#landingContainer > #upper {
+    justify-content: center;
+    align-items: center;
+}
+#landingContainer > #upper > #left {
+    display: none;
+}
+#landingContainer > #upper > #right {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+}
+#backgroundAudioToggle {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--glass);
+    color: var(--text-1);
+    backdrop-filter: var(--glass-blur);
+}
+#backgroundAudioToggle:hover:not(:disabled) {
+    background: var(--glass-hover);
+}
+#backgroundAudioToggle:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+#backgroundAudioToggle #backgroundAudioLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+#landingNewsBar {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: min(470px, calc(100% - 360px));
+    min-width: 280px;
+    height: 54px;
+    box-sizing: border-box;
+    padding: 8px 10px 8px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    transform: translateX(-50%);
+}
+#landingNewsText {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+#landingNewsEyebrow {
+    color: var(--accent-hi);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+#landingNewsTitle {
+    overflow: hidden;
+    color: var(--text-1);
+    font-size: 12.5px;
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#landingNewsView {
+    flex: none;
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-1);
+    font: 600 12px var(--font-ui);
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+#landingNewsView:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+#launchArea {
+    right: var(--edge);
+    bottom: var(--edge);
+    left: var(--edge);
+    display: block;
+    width: auto;
+    height: auto;
+}
+#landingDock {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 78px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--glass);
+    box-shadow: var(--sheen), 0 12px 34px rgba(0, 0, 0, 0.28);
+    backdrop-filter: var(--glass-blur);
+}
+#quickRamPanel {
+    position: relative;
+    flex: 0 1 260px;
+    min-width: 205px;
+    color: var(--text-1);
+}
+#quickRamHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+#quickRamValue {
+    color: var(--text-1);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+#quickRamControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#quickRamRange {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+#quickRamRange:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+#quickRamApply {
+    flex: none;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--text-1);
+    font: 600 11px var(--font-ui);
+    cursor: pointer;
+}
+#quickRamApply:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+#quickRamApply:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+#quickRamStatus {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 16px;
+    color: var(--text-2);
+    font-size: 10px;
+    white-space: nowrap;
+}
+#quickRamStatus:empty {
+    display: none;
+}
+#packInstallStatus {
+    display: flex;
+    flex: 0 1 185px;
+    align-items: center;
+    gap: 9px;
+    min-width: 130px;
+    color: var(--text-2);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+#packInstallStatusDot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-2);
+}
+#packInstallStatus[data-state="present"] {
+    color: var(--ok);
+}
+#packInstallStatus[data-state="present"] #packInstallStatusDot {
+    background: var(--ok);
+    box-shadow: 0 0 8px rgba(126, 226, 160, 0.55);
+}
+#packInstallStatus[data-state="missing"],
+#packInstallStatus[data-state="update"] {
+    color: #f0c66c;
+}
+#packInstallStatus[data-state="missing"] #packInstallStatusDot,
+#packInstallStatus[data-state="update"] #packInstallStatusDot {
+    background: #f0c66c;
+}
+#packInstallStatus[data-state="checking"] #packInstallStatusDot {
+    animation: packCatalogRefreshSpin 900ms linear infinite;
+}
+#serverPicker,
+#landingContainer[dialHidden] #serverPicker {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 185px;
+    height: 50px;
+}
+#server_select {
+    height: 50px;
+}
+#serverMenu {
+    right: 0;
+    bottom: calc(100% + 10px);
+}
+#packCatalogRefresh {
+    position: relative;
+    flex: none;
+    align-items: center;
+    max-width: none;
+}
+#refreshPackCatalogButton {
+    height: 48px;
+    white-space: nowrap;
+}
+#packCatalogRefreshStatus {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    min-height: 0;
+    width: max-content;
+    max-width: 220px;
+    text-align: right;
+}
+#packCatalogRefreshStatus:empty {
+    display: none;
+}
+#launchAction {
+    flex: 0 0 142px;
+    height: 50px;
+    align-items: stretch;
+}
+#launch_button {
+    width: 142px;
+    height: 50px;
+}
+#launch_button .launchLabel {
+    font-size: 17px;
+}
+#launchStatus {
+    top: auto;
+    bottom: calc(100% + 8px);
+    padding: 0;
+    text-align: center;
+}
+#landingContainer > #newsContainer {
+    bottom: calc(var(--edge) + 92px);
+}
+
+@media (max-width: 1120px) {
+    #landingDock {
+        gap: 10px;
+        padding: 10px 12px;
+    }
+    #quickRamPanel {
+        flex-basis: 225px;
+        min-width: 180px;
+    }
+    #packInstallStatus {
+        flex-basis: 150px;
+        min-width: 115px;
+    }
+    #refreshPackCatalogButton {
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
+@media (max-width: 900px) {
+    #landingContainer > #newsContainer {
+        bottom: calc(var(--edge) + 160px);
+    }
+    #landingDock {
+        flex-wrap: wrap;
+    }
+    #quickRamPanel {
+        flex: 1 1 36%;
+    }
+    #packInstallStatus {
+        flex: 1 1 20%;
+    }
+    #serverPicker {
+        flex: 1 1 35%;
+    }
+    #packCatalogRefresh {
+        flex: 1 1 auto;
+    }
+    #launchAction {
+        flex: 0 0 142px;
+    }
+    #landingNewsBar {
+        width: calc(100% - 340px);
+        min-width: 250px;
+    }
+}
+@media (max-width: 680px) {
+    #landingContainer > #upper {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+    }
+    #landingNewsBar {
+        top: 58px;
+        left: 0;
+        width: 100%;
+        min-width: 0;
+        height: 48px;
+        transform: none;
+    }
+    #launchArea {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+    }
+    #landingContainer > #newsContainer {
+        top: 118px;
+        bottom: 180px;
+    }
+    #landingDock {
+        gap: 8px 10px;
+        padding: 10px;
+        border-radius: 16px;
+    }
+    #quickRamPanel {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    #packInstallStatus {
+        flex: 1 1 38%;
+        min-width: 0;
+        font-size: 10.5px;
+    }
+    #serverPicker,
+    #landingContainer[dialHidden] #serverPicker {
+        flex: 1 1 48%;
+        min-width: 0;
+    }
+    #packCatalogRefresh {
+        flex: 1 1 42%;
+    }
+    #refreshPackCatalogButton {
+        width: 100%;
+    }
+    #launchAction {
+        flex: 1 1 42%;
+    }
+    #launch_button {
+        width: 100%;
+    }
+    #skinStudio {
+        bottom: 230px;
+        left: 12px;
+        width: 150px;
+        height: 200px;
+    }
+}
+@media (max-width: 420px) {
+    #landingNewsBar {
+        gap: 8px;
+        padding-left: 12px;
+    }
+    #landingNewsTitle {
+        font-size: 11px;
+    }
+    #landingNewsView {
+        height: 30px;
+        padding: 0 11px;
+    }
+    #landingContainer > #newsContainer {
+        bottom: 236px;
+    }
+    #packInstallStatus {
+        flex-basis: 100%;
+    }
+    #serverPicker,
+    #landingContainer[dialHidden] #serverPicker,
+    #packCatalogRefresh,
+    #launchAction {
+        flex: 1 1 calc(50% - 5px);
+    }
+    #skinStudio {
+        bottom: 250px;
+        width: 132px;
+        height: 176px;
+    }
+}
+
+#newsHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 12px 10px 20px;
+    flex-shrink: 0;
+}
+#newsHeaderText {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+#newsHeaderText h2 {
+    margin: 0px;
+    font-size: 18px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+}
+#newsHeaderText span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+}
+#newsClose {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    border: 0px;
+    background: transparent;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+#newsClose:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+#newsClose svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+#newsContent {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The list: one card per article, newest first. */
+#newsList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0px 12px 14px;
+}
+.newsCard {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0px;
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    text-align: left;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+.newsCard:hover,
+.newsCard:focus-visible {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--accent-line);
+}
+.newsCardCover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.04);
+}
+.newsCardBody {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px 14px;
+}
+.newsCardMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+}
+.newsBadge {
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.newsBadge.pinned {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-1);
+}
+.newsCardTitle {
+    font-size: 15px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.3;
+    color: var(--text-1);
+}
+.newsCardSummary {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.72);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* One article, in place of the list. */
+#newsArticleView {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0px 12px 14px;
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+#newsBack {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0px 12px 0px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 14, 20, 0.72);
+    backdrop-filter: blur(10px);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms ease;
+}
+#newsBack:hover,
+#newsBack:focus-visible {
+    background: rgba(40, 44, 54, 0.9);
+}
+#newsBack svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#newsArticleScroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+#newsArticle {
+    padding-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+    overflow-wrap: anywhere;
+}
+#newsArticle > h2 {
+    margin: 52px 16px 4px;
+    font-size: 18px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.25;
+    color: var(--text-1);
+}
+.newsArticleCover + h2 {
+    margin-top: 14px !important;
+}
+.newsArticleCover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+.newsArticleMeta {
+    margin: 0px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+}
+.newsArticleBody {
+    padding: 4px 16px 0px;
+}
+.newsArticleBody[loading] {
+    padding-top: 14px;
+    color: rgba(255, 255, 255, 0.62);
+}
+.newsArticleRetry {
+    display: block;
+    margin-top: 10px;
+    height: 34px;
+    padding: 0px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+.newsArticleRetry:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.newsArticleBody h1,
+.newsArticleBody h2,
+.newsArticleBody h3 {
+    color: var(--text-1);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin: 18px 0px 6px;
+}
+.newsArticleBody h1 { font-size: 17px; }
+.newsArticleBody h2 { font-size: 15px; }
+.newsArticleBody h3 { font-size: 13.5px; }
+.newsArticleBody p { margin: 10px 0px; }
+.newsArticleBody strong { color: var(--text-1); }
+.newsArticleBody a {
+    color: var(--accent);
+    outline: none;
+}
+.newsArticleBody a:hover,
+.newsArticleBody a:focus {
+    color: var(--text-1);
+}
+.newsArticleBody img {
+    display: block;
+    max-width: 100%;
+    margin: 12px auto;
+    border-radius: 10px;
+}
+.newsArticleBody ul,
+.newsArticleBody ol {
+    padding-left: 22px;
+    margin: 10px 0px;
+}
+.newsArticleBody li + li { margin-top: 3px; }
+.newsArticleBody blockquote {
+    margin: 12px 0px;
+    padding: 4px 0px 4px 14px;
+    border-left: 3px solid var(--accent-line);
+    color: var(--text-2);
+}
+.newsArticleBody code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.newsArticleBody pre {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    overflow-x: auto;
+}
+.newsArticleBody pre code {
+    padding: 0px;
+    background: none;
+}
+.newsArticleBody hr {
+    border: 0px;
+    border-top: 1px solid var(--line-strong);
+    margin: 18px 0px;
+}
+.newsArticleBody table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+.newsArticleBody th,
+.newsArticleBody td {
+    border: 1px solid var(--line);
+    padding: 5px 8px;
+    text-align: left;
+}
+#newsErrorContainer {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 24px;
+}
+#newsErrorFailed {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+}
+.newsErrorContent {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
+}
+#newsErrorLoading {
+    display: flex;
+    width: 150px;
+}
+#nELoadSpan {
+    white-space: pre;
+}
+#newsErrorRetry {
+    height: 40px;
+    padding: 0px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+#newsErrorRetry:hover,
+#newsErrorRetry:focus {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Overlay View (overlay.ejs)                                                  *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Overlay container, placed over the main div. */
+#overlayContainer {
+    position: absolute;
+    z-index: 500;
+    top: var(--frame-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: calc(100% - var(--frame-height));
+    background: rgba(2, 26, 48, 0.5);
+}
+
+/* Main overlay content: a glass dialog. */
+#overlayContent {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 380px;
+    max-height: 80%;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 26px 26px 20px;
+    text-align: left;
+    border-radius: var(--radius-panel);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 360ms var(--ease-out) both;
+}
+
+#overlayCloseTop {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+/* Main overlay content anchor styles. */
+#overlayContent a {
+    color: var(--accent-hi);
+    transition: color 160ms ease;
+}
+#overlayContent a:hover,
+#overlayContent a:focus {
+    color: var(--text-1);
+}
+
+/* Add spacing between overlay content elements. */
+#overlayContent > *:first-child {
+    margin-top: 0px !important;
+}
+#overlayContent > *:last-child {
+    margin-bottom: 0px !important;
+}
+#overlayContent > * {
+    margin: 8px 0px;
+}
+
+/* Overlay title styles. */
+#overlayTitle {
+    font-size: 19px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.3;
+    -webkit-user-select: initial;
+}
+
+/* Overlay description styles. */
+#overlayDesc {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-2);
+    -webkit-user-select: initial;
+}
+
+/* Download error details: url, file, HTTP status, stack. */
+#overlayDesc .launchErrorDetails {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    max-height: 220px;
+    max-width: 640px;
+    overflow: auto;
+    text-align: left;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Div which contains action buttons. */
+#overlayActionContainer {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px !important;
+}
+
+/* Overlay acknowledge button styles. */
+#overlayAcknowledge {
+    height: 38px;
+    padding: 0px 18px;
+    font-size: 12.5px;
+}
+
+/* Server selection + account selection: glass sheets. */
+#serverSelectContent,
+#accountSelectContent {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 460px;
+    max-height: 82%;
+    box-sizing: border-box;
+    padding: 24px 22px 18px;
+    border-radius: var(--radius-panel);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    box-shadow: var(--sheen), var(--shadow-float);
+    animation: riseIn 360ms var(--ease-out) both;
+}
+
+/* Server selection header. */
+#serverSelectHeader,
+#accountSelectHeader {
+    font-size: 19px;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    color: var(--text-1);
+    margin: 0px 4px 16px;
+}
+
+/* Wrapper div for the list of available servers. */
+#serverSelectList,
+#accountSelectList {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+/* Scrollable div which lists the available servers. */
+#serverSelectListScrollable,
+#accountSelectListScrollable {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px;
+    overflow-y: auto;
+}
+
+/* Content container for a server listing. */
+.serverListing {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 10px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    transition: background 160ms ease, border-color 160ms ease;
+    cursor: pointer;
+    position: relative;
+    background: var(--glass-sunk);
+    text-align: left;
+    flex: 0 0 auto;
+}
+.serverListing[selected] {
+    cursor: default;
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+.serverListing:hover,
+.serverListing:focus {
+    outline: none;
+    border-color: var(--line-strong);
+    background: var(--glass-hover);
+}
+.serverListing[selected]:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.accountListing {
+    color: var(--text-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 12px 16px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    transition: background 160ms ease, border-color 160ms ease;
+    cursor: pointer;
+    position: relative;
+    background: var(--glass-sunk);
+    flex: 0 0 auto;
+}
+.accountListing img {
+    border-radius: 6px;
+}
+.accountListing[selected] {
+    cursor: default;
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+.accountListing:hover,
+.accountListing:focus {
+    outline: none;
+    background: var(--glass-hover);
+}
+
+.accountListingName {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    padding-left: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Modpack logo on the mods tab, round like the modpack picker. */
+.settingsSelServTile {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+}
+
+/* Server listing image. */
+.serverListingImg {
+    position: relative;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    height: 48px;
+    width: 48px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--basalt-2);
+    background-size: cover;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.serverListingImg[hasIcon] .serverListingImgMono {
+    visibility: hidden;
+}
+.serverListingImgIcon {
+    position: absolute;
+    inset: 0px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* A picture of the player's own fills the square tile, not a circle in it. */
+.serverListingImg .serverGlyph.serverGlyphFull {
+    border-radius: 0px;
+}
+
+/* Content container for the server listing's details. */
+.serverListingDetails {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+}
+
+/* The name of the server listing. */
+.serverListingName {
+    font-size: 14.5px;
+    font-weight: 700;
+}
+
+/* Description for the server listing. */
+.serverListingDescription {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--text-2);
+    text-align: left;
+}
+
+/* Content container for the server listing's information. */
+.serverListingInfo {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+}
+
+/* The minecraft version of the server listing. */
+.serverListingVersion {
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    height: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-hi);
+    padding: 0px 8px;
+}
+
+/* The revision version of the server's manifest. */
+.serverListingRevision {
+    color: var(--text-3);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Badge which marks the default (main) server. */
+.serverListingMain {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    padding: 0px 8px 0px 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 210, 122, 0.14);
+    color: var(--warn);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.serverListingMain svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+}
+
+/* Content container which contains the server select actions. */
+#serverSelectActions,
+#accountSelectActions {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+/* Server selection confirm button styles. */
+#serverSelectConfirm,
+#accountSelectConfirm {
+    height: 38px;
+    padding: 0px 20px;
+    font-size: 12.5px;
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Loading Element (app.ejs)                                                   *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Loading container, placed above everything. The videos cover the existing
+   animated splash, which remains visible as a fallback if playback fails. */
+#loadingContainer {
+    position: absolute;
+    z-index: 400;
+    top: var(--frame-height);
+    width: 100%;
+    height: calc(100% - var(--frame-height));
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 48%, #0b3358 0%, #04192e 48%, #010a14 100%);
+}
+
+.splashVideo {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#splashBack,
+#splashFront {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+#splashBack {
+    z-index: 1;
+}
+#splashFront {
+    z-index: 3;
+}
+
+/* The compass mark, built by splash.js. */
+#splashLogo {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    width: 128px;
+    height: 128px;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+}
+
+#splashWordmark {
+    position: absolute;
+    z-index: 4;
+    bottom: 40px;
+    width: 100%;
+    text-align: center;
+    font-size: 15px;
+    font-weight: var(--display-weight);
+    letter-spacing: 0.32em;
+    text-transform: lowercase;
+    color: rgba(225, 238, 250, 0.82);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    animation: splashWordmarkIn 1.4s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes splashWordmarkIn {
+    from {
+        opacity: 0;
+        letter-spacing: 0.8em;
+    }
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Settings View (Language tab)                                                *
+ *                                                                             *
+ ******************************************************************************/
+
+.langFlag {
+    display: block;
+    flex: none;
+    width: 34px;
+    height: 23px;
+    border-radius: 4px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* The language in use, with samples of its formats. */
+#langCurrent {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    width: 88%;
+    box-sizing: border-box;
+    padding: 22px 26px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--accent-line);
+    background: linear-gradient(120deg, rgba(10, 80, 138, 0.55), rgba(0, 68, 119, 0.35));
+    box-shadow: var(--sheen);
+}
+#langCurrentFlag {
+    width: 66px;
+    height: 44px;
+    border-radius: 8px;
+}
+#langCurrentText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#langCurrentTitle {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 12px;
+}
+#langCurrentName {
+    font-size: 24px;
+    font-weight: var(--display-weight);
+    letter-spacing: -0.02em;
+    color: var(--text-1);
+}
+#langCurrentMeta {
+    font-size: 14px;
+    color: var(--text-2);
+}
+#langCurrentStatus {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-2);
+}
+#langCurrentStatus svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#langCurrent[pending] #langCurrentStatus svg {
+    stroke: var(--warn);
+}
+
+#langOptions {
+    width: 88%;
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+}
+#langOptions .settingsFieldContainer {
+    width: 100%;
+}
+
+/* All languages: heading, search and the cards. */
+#langAllHead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    width: 88%;
+    margin: 30px 0px 14px;
+}
+#langAllHead .apSectionTitle {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-1);
+}
+#langSearch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 300px;
+}
+#langSearch svg {
+    position: absolute;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.72);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+#langSearchInput {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0px 16px 0px 40px;
+    border-radius: var(--radius-m);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 160ms ease, background 160ms ease;
+}
+#langSearchInput::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+#langSearchInput:focus {
+    border-color: var(--accent-line);
+    background: rgba(255, 255, 255, 0.08);
+}
+#langSearchInput::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+#langList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    align-items: start;
+    gap: 12px;
+    width: 88%;
+}
+.langCard {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--glass-sunk);
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.langCard:hover {
+    background: var(--glass-hover);
+}
+.langCard:focus-visible {
+    border-color: var(--accent-line);
+}
+.langCard[selected] {
+    border-color: var(--accent-line);
+    background: linear-gradient(120deg, rgba(10, 80, 138, 0.5), rgba(0, 68, 119, 0.3));
+}
+.langText {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.langName {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-1);
+}
+.langSub {
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.langRadio {
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-3);
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.langCard[selected] .langRadio {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--basalt-1), inset 0 0 0 9px var(--accent);
+}
+
+/* Countries of a language spoken in more than one. */
+.langChips {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.langChip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.langChip .langFlag {
+    width: 22px;
+    height: 15px;
+    border-radius: 3px;
+}
+.langChip:hover,
+.langChip:focus-visible {
+    background: var(--glass-hover);
+}
+.langChip[selected] {
+    border-color: var(--accent-line);
+    background: rgba(0, 68, 119, 0.75);
+}
+
+#langEmpty {
+    width: 88%;
+    padding: 12px 2px;
+    font-size: 13px;
+    color: var(--text-3);
+}
+#langEmpty:empty {
+    display: none;
+}
+
+#langFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 88%;
+    box-sizing: border-box;
+    margin-top: 26px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--glass-sunk);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+}
+#langHelpButton {
+    flex: none;
+    padding: 7px 16px;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--line-strong);
+    color: var(--text-1);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+#langHelpButton:hover,
+#langHelpButton:focus-visible {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    outline: none;
+}
+
+
+/* Languages without a translation yet. */
+.langCard[disabled] {
+    cursor: default;
+    opacity: 0.55;
+}
+.langCard[disabled]:hover {
+    background: var(--glass-sunk);
+}
+.langInProgress {
+    padding: 4px 10px;
+    border-radius: var(--radius-s);
+    border: 1px dashed var(--line-strong);
+    color: var(--text-3);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+/* Interface scale shown for a moment after Ctrl + / Ctrl -. */
+#zoomIndicator {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1000;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-float);
+    color: var(--text-1);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+#zoomIndicator[shown] {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.mpUnassignedPacks { margin-top: 24px; }
+.mpUnassignedHeading { display: block; padding: 0 0 12px; font-size: 14px; font-weight: 650; color: var(--text-1); }
+.mpUnassignedPacks .mpFolderPack { padding-left: 0; }
