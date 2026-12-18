@@ -14,3 +14,10 @@ branding/.out/
 .env.*
 
 /dist-keke-*/
+
+
+/docs/archivo-memos/
+/docs/PLAN-LAN-MAESTRO.md
+/docs/easytier-help.txt
+/docs/FASE-0-INFORME.md
+  
