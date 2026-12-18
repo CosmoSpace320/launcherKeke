@@ -126,10 +126,10 @@ function buildCoreArgs(config) {
         '--rpc-portal', `127.0.0.1:${config.rpcPort}`,
         '--rpc-portal-whitelist', '127.0.0.1',
         '--no-tun',
-        '--ipv4', settings.lanRole === 'host' ? HOST_IP : settings.lanPeerIp
+        '--ipv4', settings.lanRole === 'host' ? HOST_IP : settings.lanPeerIp,
+        '--tcp-whitelist', '25565'
     ]
     if(settings.lanRole === 'host') {
-        args.push('--tcp-whitelist', '25565')
         if(settings.lanNoListener) {
             args.push('--no-listener')
         } else {
@@ -175,7 +175,9 @@ function redactLogLine(line, secrets = []) {
         const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         redacted = redacted.replace(new RegExp(escaped, 'g'), '[REDACTED]')
     }
-    return redacted.replace(/network_secret\s*=\s*.*/ig, 'network_secret = "[REDACTED]"')
+    return redacted
+        .replace(/network_secret\s*=\s*.*/ig, 'network_secret = "[REDACTED]"')
+        .replace(/local_addr\s*:\s*Some\(Url\s*\{\s*url\s*:\s*"[^"]*"\s*\}\s*\)/ig, 'local_addr: "[REDACTED]"')
 }
 
 function readPeerList(jsonText) {
@@ -189,15 +191,21 @@ function readPeerList(jsonText) {
         throw new LanError('INVALID_PEER_JSON', 'El JSON de peers debe ser una lista.')
     }
     return parsed.map(peer => {
-        if(!isPlainObject(peer) || typeof peer.ipv4 !== 'string' || typeof peer.hostname !== 'string') {
-            throw new LanError('INVALID_PEER_JSON', 'Un peer EasyTier no contiene ipv4 y hostname válidos.')
+        if(!isPlainObject(peer)) throw new LanError('INVALID_PEER_JSON', 'Cada peer EasyTier debe ser un objeto.')
+        const normalized = {
+            ...peer,
+            ipv4: String(peer.ipv4 ?? ''),
+            hostname: String(peer.hostname ?? '')
         }
         for(const key of ['lat_ms', 'loss_rate', 'rx_bytes', 'tx_bytes']) {
-            if(typeof peer[key] !== 'string') {
-                throw new LanError('INVALID_PEER_JSON', `El campo ${key} debe ser una cadena.`)
-            }
+            const value = peer[key]
+            normalized[key] = value == null
+                ? '-'
+                : typeof value === 'number' || typeof value === 'string'
+                    ? String(value)
+                    : '-'
         }
-        return peer
+        return normalized
     })
 }
 
@@ -205,8 +213,12 @@ function isPublicServer(peer) {
     return peer.hostname.startsWith('PublicServer_')
 }
 
+function isLocalPeer(peer, localHostname) {
+    return String(peer.cost || '').toLowerCase() === 'local' || peer.hostname === localHostname
+}
+
 function summarizePeers(peers, localHostname, role) {
-    const remotePeers = peers.filter(peer => peer.hostname !== localHostname)
+    const remotePeers = peers.filter(peer => !isLocalPeer(peer, localHostname))
     const nonPublicPeers = remotePeers.filter(peer => !isPublicServer(peer))
     const hostReachable = role === 'guest'
         && nonPublicPeers.some(peer => peer.ipv4 === HOST_IP)
@@ -287,6 +299,7 @@ class LanConnector {
         this.logLimit = options.logLimit || DEFAULT_LOG_LIMIT
         this.logs = []
         this.logRemainders = Object.create(null)
+        this.lastRpcError = null
         this.child = null
         this.childExit = null
         this.cleanupPromise = null
@@ -574,7 +587,7 @@ class LanConnector {
             localPort: this.settings.lanLocalPort,
             logs: [...this.logs]
         }
-        const conflict = peers.some(peer => peer.hostname !== this.hostname
+        const conflict = peers.some(peer => !isLocalPeer(peer, this.hostname)
             && !isPublicServer(peer)
             && peer.ipv4 === this.settings.lanPeerIp)
         return { result, peers, conflict }
@@ -588,8 +601,21 @@ class LanConnector {
             }
             if(this.childExit) throw this.childExit
             if(!this.child) throw mapSpawnError(null, true, this.logs.slice(-5).join('\n'))
-            const { result, peers, conflict } = await this.inspectForIpConflict()
-            if(result.nodeConnected) return { result, peers, conflict }
+            try {
+                const { result, peers, conflict } = await this.inspectForIpConflict()
+                this.lastRpcError = null
+                if(result.nodeConnected) return { result, peers, conflict }
+            } catch(error) {
+                if(!(this.child && !this.childExit && !this.shuttingDown)) throw error
+                const briefError = String([
+                    error.code || '',
+                    error.message || 'RPC not ready'
+                ].filter(Boolean).join(': '))
+                    .replace(/\s+/g, ' ')
+                    .slice(0, 160)
+                if(briefError !== this.lastRpcError) this.addLog('rpc', `${briefError}\n`)
+                this.lastRpcError = briefError
+            }
             await this.sleep(this.pollInterval)
         }
         return null
@@ -622,7 +648,8 @@ class LanConnector {
         if(this.shuttingDown) throw new LanError('START_CANCELLED', 'El inicio LAN se canceló.')
         this.logs = []
         this.logRemainders = Object.create(null)
-        this.hostname = `KekeLauncher_${process.pid}`
+        this.lastRpcError = null
+        this.hostname = `KekeLauncher_${crypto.randomBytes(3).toString('hex')}`
         await this.allocateRpcPort()
         if(this.settings.lanRole === 'guest') {
             const freePort = await getFreePort(this.net, this.settings.lanLocalPort)

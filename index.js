@@ -14,8 +14,14 @@ const semver                            = require('semver')
 const { pathToFileURL }                 = require('url')
 const { AZURE_CLIENT_ID, MSFT_OPCODE, MSFT_REPLY_TYPE, MSFT_ERROR, PROXY_OPCODE, SHELL_OPCODE, LAN_OPCODE } = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
-const ConfigManager                     = require('./app/assets/js/configmanager')
-const { LanConnector, LanError, validateLanConfig } = require('./app/assets/js/lanconnector')
+const {
+    DEFAULT_NODE_URL,
+    LanConnector,
+    LanError,
+    generatePeerIp,
+    generateRoomCode,
+    validateLanConfig
+} = require('./app/assets/js/lanconnector')
 const MacUpdater                        = require('./app/assets/js/macupdater')
 const LinuxUpdater                      = require('./app/assets/js/linuxupdater')
 const UpdatePolicy                      = require('./app/assets/js/updatepolicy')
@@ -222,6 +228,8 @@ ipcMain.handle(PROXY_OPCODE.SET, async (event, proxy) => {
 })
 
 let lanConnector = null
+let lanConfig = null
+let lanConfigPath = null
 let lanShutdownStarted = false
 let lanShutdownComplete = false
 
@@ -260,18 +268,76 @@ function handleLanIpc(event, args, expectedArgs, callback) {
     }
 }
 
+function makeDefaultLanConfig() {
+    return validateLanConfig({
+        lanEnabled: false,
+        lanRole: 'guest',
+        lanPeerIp: generatePeerIp(),
+        lanRoomCode: generateRoomCode(),
+        lanNodeUrl: DEFAULT_NODE_URL,
+        lanLocalPort: 25565,
+        lanNoListener: false
+    })
+}
+
+function copyLanConfig(settings) {
+    return {
+        ...settings,
+        lanRoomCode: { ...settings.lanRoomCode },
+        lanNodeUrl: [...settings.lanNodeUrl]
+    }
+}
+
+function writeLanConfig(settings) {
+    const temporaryPath = `${lanConfigPath}.tmp`
+    fs.mkdirSync(path.dirname(lanConfigPath), { recursive: true })
+    try {
+        fs.writeFileSync(temporaryPath, JSON.stringify(settings, null, 2), 'utf8')
+        fs.renameSync(temporaryPath, lanConfigPath)
+    } catch(error) {
+        if(fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath)
+        throw error
+    }
+}
+
+function readLanConfig() {
+    lanConfigPath = path.join(app.getPath('userData'), 'lan.json')
+    let parsed
+    try {
+        parsed = JSON.parse(fs.readFileSync(lanConfigPath, 'utf8'))
+    } catch(error) {
+        if(error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
+        if(error.code !== 'ENOENT') {
+            console.warn('[KekeLauncher LAN] Invalid lan.json; generating defaults.')
+        }
+        const defaults = makeDefaultLanConfig()
+        writeLanConfig(defaults)
+        return defaults
+    }
+    try {
+        return validateLanConfig(parsed)
+    } catch(error) {
+        if(error.code !== 'INVALID_INPUT') throw error
+        console.warn('[KekeLauncher LAN] Invalid lan.json settings; generating defaults.')
+        const defaults = makeDefaultLanConfig()
+        writeLanConfig(defaults)
+        return defaults
+    }
+}
+
 function persistLanSettings(settings) {
-    const merged = validateLanConfig({ ...ConfigManager.getLanConfig(), ...settings })
-    ConfigManager.setLanConfig(merged)
-    ConfigManager.save()
-    return ConfigManager.getLanConfig()
+    if(lanConfig == null) throw new LanError('PROCESS_EXITED', 'La configuración LAN no está inicializada.')
+    const merged = validateLanConfig({ ...lanConfig, ...settings })
+    writeLanConfig(merged)
+    lanConfig = merged
+    return copyLanConfig(lanConfig)
 }
 
 ipcMain.handle(LAN_OPCODE.GET_CONFIG, (event, ...args) => handleLanIpc(
     event,
     args,
     0,
-    () => validateLanConfig(ConfigManager.getLanConfig())
+    () => copyLanConfig(lanConfig)
 ))
 
 ipcMain.handle(LAN_OPCODE.SET_CONFIG, (event, settings, ...args) => handleLanIpc(
@@ -298,9 +364,9 @@ ipcMain.handle(LAN_OPCODE.START, (event, ...args) => handleLanIpc(
     args,
     0,
     async () => {
-        const settings = validateLanConfig(ConfigManager.getLanConfig())
+        const status = await lanConnector.start(copyLanConfig(lanConfig))
         persistLanSettings({ lanEnabled: true })
-        return lanConnector.start(settings)
+        return status
     }
 ))
 
@@ -319,7 +385,7 @@ ipcMain.handle(LAN_OPCODE.STATUS, (event, ...args) => handleLanIpc(
 ))
 
 function initializeLanConnector() {
-    ConfigManager.load()
+    lanConfig = readLanConfig()
     lanConnector = new LanConnector({
         onSettingsChanged: settings => persistLanSettings(settings)
     })

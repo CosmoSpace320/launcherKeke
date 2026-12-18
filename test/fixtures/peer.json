@@ -1,16 +1,28 @@
 [
   {
+    "cidr": "10.126.126.20/24",
+    "ipv4": "10.126.126.20",
+    "hostname": "Local_Test",
+    "cost": "Local",
+    "lat_ms": "-",
+    "loss_rate": "-",
+    "rx_bytes": "-",
+    "tx_bytes": "-",
+    "tunnel_proto": "-",
+    "nat_type": "Unknown",
+    "version": "2.6.4-8428a89d"
+  },
+  {
     "cidr": "10.126.126.1/24",
     "ipv4": "10.126.126.1",
     "hostname": "LanPeer_Test",
     "cost": "p2p",
     "lat_ms": "12.34",
-    "loss_rate": "0.0",
-    "rx_bytes": "1024",
-    "tx_bytes": "2048",
+    "loss_rate": "0.0%",
+    "rx_bytes": "1024 B",
+    "tx_bytes": "2048 B",
     "tunnel_proto": "tcp",
-    "nat_type": "Unknown",
-    "id": "redacted-peer-id",
+    "nat_type": "FullCone",
     "version": "2.6.4-8428a89d"
   },
   {
@@ -18,13 +30,12 @@
     "ipv4": "",
     "hostname": "PublicServer_Test",
     "cost": "p2p",
-    "lat_ms": "-",
-    "loss_rate": "-",
-    "rx_bytes": "0",
-    "tx_bytes": "0",
+    "lat_ms": "0.10",
+    "loss_rate": "0.0%",
+    "rx_bytes": "938 B",
+    "tx_bytes": "728 B",
     "tunnel_proto": "tcp",
-    "nat_type": "Unknown",
-    "id": "redacted-server-id",
-    "version": "2.6.4-8428a89d"
+    "nat_type": "PortRestricted",
+    "version": "2.7.1-c97f36b8-20261124"
   }
 ]

@@ -9,6 +9,7 @@ const {
     EASYTIER_FILES,
     EASYTIER_VERSION,
     LanConnector,
+    LanError,
     buildCoreArgs,
     generatePeerIp,
     generateRoomCode,
@@ -33,7 +34,7 @@ function makeLanConfig(overrides = {}) {
         lanRoomCode: { name: 'keke-0123456789ab', secret: 'a'.repeat(64) },
         lanNodeUrl: 'tcp://225284.xyz:11010',
         lanLocalPort: 25565,
-        lanNoListener: true,
+        lanNoListener: false,
         ...overrides
     }
 }
@@ -219,6 +220,8 @@ test('host and guest arguments use only verified flags and never include the roo
         hostname: 'KekeLauncher_Test'
     })
     assert.ok(guestArgs.includes('--no-listener'))
+    assert.ok(guestArgs.includes('--tcp-whitelist'))
+    assert.ok(guestArgs.includes('25565'))
     assert.ok(guestArgs.includes('tcp://127.0.0.1:42000/10.126.126.1:25565'))
 })
 
@@ -226,6 +229,7 @@ test('real peer JSON treats PublicServer_ as a signaling node, not a friend or h
     const peers = readPeerList(peerFixture)
     assert.equal(typeof peers[0].lat_ms, 'string')
     assert.equal(typeof peers[0].rx_bytes, 'string')
+    assert.equal(peers[0].cost, 'Local')
     const guestStatus = summarizePeers(peers, 'KekeLauncher_Test', 'guest')
     assert.equal(guestStatus.nodeConnected, true)
     assert.equal(guestStatus.hostReachable, true)
@@ -237,9 +241,34 @@ test('real peer JSON treats PublicServer_ as a signaling node, not a friend or h
     assert.deepEqual(hostStatus.friends, [])
 })
 
+test('peer parser normalizes numeric and absent output fields without rejecting valid peer objects', () => {
+    const peers = readPeerList(JSON.stringify([{
+        ipv4: 123,
+        hostname: 456,
+        cost: 'p2p',
+        lat_ms: 12.5,
+        loss_rate: null,
+        rx_bytes: 0,
+        tx_bytes: '42'
+    }]))
+    assert.deepEqual(peers[0], {
+        ipv4: '123',
+        hostname: '456',
+        cost: 'p2p',
+        lat_ms: '12.5',
+        loss_rate: '-',
+        rx_bytes: '0',
+        tx_bytes: '42'
+    })
+})
+
 test('logs redact exact secrets and complete TOML secret lines before retaining a bounded tail', () => {
     assert.equal(redactLogLine('room secret aabbcc', ['aabbcc']), 'room secret [REDACTED]')
     assert.equal(redactLogLine('network_secret = "aabbcc"', ['aabbcc']), 'network_secret = "[REDACTED]"')
+    assert.equal(
+        redactLogLine('local_addr: Some(Url { url: "tcp://10.126.126.42:11010" })'),
+        'local_addr: "[REDACTED]"'
+    )
     const connector = new LanConnector({ logLimit: 2 })
     connector.settings = {
         lanRoomCode: { name: 'private-name', secret: 'private-secret' }
@@ -338,6 +367,7 @@ test('guest port allocation selects and persists an available local port when 25
     assert.equal(status.nodeConnected, true)
     assert.equal(status.localPort, 42001)
     assert.equal(connector.settings.lanLocalPort, 42001)
+    assert.match(connector.hostname, /^KekeLauncher_[a-f0-9]{6}$/)
     assert.deepEqual(changedSettings, [{ lanLocalPort: 42001 }])
     connector.child = null
 })
@@ -391,6 +421,31 @@ test('node fallback advances after timeout and guest IP collisions trigger bound
     assert.equal(stopCount, 2)
     assert.notEqual(changedPeerIp, '10.126.126.20')
     assert.equal(validatePeerIp(changedPeerIp), true)
+})
+
+test('waitForNode retries two early CLI failures and then accepts the recovered RPC peer list', async () => {
+    const connector = new LanConnector({
+        platform: 'win32',
+        nodeTimeout: 1000,
+        pollInterval: 1,
+        sleep: async () => {}
+    })
+    connector.child = { pid: 4321 }
+    connector.settings = makeLanConfig()
+    connector.rpcPort = 15888
+    connector.hostname = 'KekeLauncher_Test'
+    let cliCalls = 0
+    connector.runCommand = async () => {
+        cliCalls++
+        if(cliCalls < 3) throw new LanError('PROCESS_EXITED', 'RPC not ready')
+        return { stdout: peerFixture }
+    }
+    const connected = await connector.waitForNode()
+    assert.equal(cliCalls, 3)
+    assert.equal(connected.result.nodeConnected, true)
+    assert.equal(connected.result.hostReachable, true)
+    assert.equal(connector.logs.length, 1)
+    assert.match(connector.logs[0], /PROCESS_EXITED: RPC not ready/)
 })
 
 test('shutdown cancels a pending start before it can create an orphan process', async () => {

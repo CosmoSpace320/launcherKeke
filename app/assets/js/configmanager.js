@@ -1,5 +1,4 @@
 const fs   = require('fs-extra')
-const crypto = require('node:crypto')
 const { LoggerUtil } = require('helios-core')
 const os   = require('os')
 const path = require('path')
@@ -10,16 +9,7 @@ const sysRoot = process.env.APPDATA || (process.platform == 'darwin' ? process.e
 
 const dataPath = path.join(sysRoot, '.meridian')
 
-const launcherDir = process.type === 'browser'
-    ? require('electron').app.getPath('userData')
-    : require('@electron/remote').app.getPath('userData')
-
-function createDefaultRoomCode() {
-    return {
-        name: `keke-${crypto.randomBytes(6).toString('hex')}`,
-        secret: crypto.randomBytes(32).toString('hex')
-    }
-}
+const launcherDir = require('@electron/remote').app.getPath('userData')
 
 /**
  * Retrieve the absolute path of the launcher directory.
@@ -125,14 +115,7 @@ const DEFAULT_CONFIG = {
             },
             zoom: 1, // Interface scale, changed with Ctrl + and Ctrl -.
             curseForgeApiKey: '', // For CurseForge search and installs on the Modpacks tab.
-            distributionUrl: '', // Empty for the built-in distribution.json (DistroManager.REMOTE_DISTRO_URL).
-            lanEnabled: false,
-            lanRole: 'guest',
-            lanPeerIp: `10.126.126.${crypto.randomInt(2, 255)}`,
-            lanRoomCode: createDefaultRoomCode(),
-            lanNodeUrl: 'tcp://225284.xyz:11010',
-            lanLocalPort: 25565,
-            lanNoListener: true
+            distributionUrl: '' // Empty for the built-in distribution.json (DistroManager.REMOTE_DISTRO_URL).
         }
     },
     newsCache: {
@@ -1067,77 +1050,4 @@ exports.getZoom = function(def = false){
  */
 exports.setZoom = function(zoom){
     config.settings.launcher.zoom = zoom
-}
-
-exports.getLanConfig = function(){
-    const launcher = config.settings.launcher
-    const roomCode = launcher.lanRoomCode
-    return {
-        lanEnabled: launcher.lanEnabled,
-        lanRole: launcher.lanRole,
-        lanPeerIp: launcher.lanPeerIp,
-        lanRoomCode: roomCode && typeof roomCode === 'object'
-            ? { name: roomCode.name, secret: roomCode.secret }
-            : roomCode,
-        lanNodeUrl: Array.isArray(launcher.lanNodeUrl)
-            ? [...launcher.lanNodeUrl]
-            : launcher.lanNodeUrl,
-        lanLocalPort: launcher.lanLocalPort,
-        lanNoListener: launcher.lanNoListener
-    }
-}
-
-exports.setLanConfig = function(lanConfig){
-    if(lanConfig == null || typeof lanConfig !== 'object' || Array.isArray(lanConfig)) {
-        throw new TypeError('LAN configuration must be an object.')
-    }
-    const launcher = config.settings.launcher
-    const allowedKeys = new Set([
-        'lanEnabled', 'lanRole', 'lanPeerIp', 'lanRoomCode',
-        'lanNodeUrl', 'lanLocalPort', 'lanNoListener'
-    ])
-    for(const key of Object.keys(lanConfig)) {
-        if(!allowedKeys.has(key)) throw new TypeError(`Unknown LAN setting: ${key}`)
-    }
-    if(Object.hasOwn(lanConfig, 'lanEnabled')) {
-        if(typeof lanConfig.lanEnabled !== 'boolean') throw new TypeError('lanEnabled must be boolean.')
-        launcher.lanEnabled = lanConfig.lanEnabled
-    }
-    if(Object.hasOwn(lanConfig, 'lanRole')) {
-        if(!['host', 'guest'].includes(lanConfig.lanRole)) throw new TypeError('lanRole must be host or guest.')
-        launcher.lanRole = lanConfig.lanRole
-    }
-    if(Object.hasOwn(lanConfig, 'lanPeerIp')) {
-        if(!/^10\.126\.126\.(?:[2-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$/.test(lanConfig.lanPeerIp)) {
-            throw new TypeError('lanPeerIp must be in the guest /24 range.')
-        }
-        launcher.lanPeerIp = lanConfig.lanPeerIp
-    }
-    if(Object.hasOwn(lanConfig, 'lanRoomCode')) {
-        const code = lanConfig.lanRoomCode
-        if(code == null || typeof code !== 'object' || Array.isArray(code)
-            || typeof code.name !== 'string' || !/^keke-[a-f0-9]{12}$/i.test(code.name)
-            || typeof code.secret !== 'string' || !/^[a-f0-9]{64}$/i.test(code.secret)) {
-            throw new TypeError('lanRoomCode has an invalid shape.')
-        }
-        launcher.lanRoomCode = { name: code.name, secret: code.secret }
-    }
-    if(Object.hasOwn(lanConfig, 'lanNodeUrl')) {
-        const nodeUrl = lanConfig.lanNodeUrl
-        if(typeof nodeUrl !== 'string' && !Array.isArray(nodeUrl)) throw new TypeError('lanNodeUrl must be a string or array.')
-        if(Array.isArray(nodeUrl) && nodeUrl.some(entry => typeof entry !== 'string')) {
-            throw new TypeError('lanNodeUrl array entries must be strings.')
-        }
-        launcher.lanNodeUrl = Array.isArray(nodeUrl) ? [...nodeUrl] : nodeUrl
-    }
-    if(Object.hasOwn(lanConfig, 'lanLocalPort')) {
-        if(!Number.isInteger(lanConfig.lanLocalPort) || lanConfig.lanLocalPort < 1 || lanConfig.lanLocalPort > 65535) {
-            throw new TypeError('lanLocalPort must be a port number.')
-        }
-        launcher.lanLocalPort = lanConfig.lanLocalPort
-    }
-    if(Object.hasOwn(lanConfig, 'lanNoListener')) {
-        if(typeof lanConfig.lanNoListener !== 'boolean') throw new TypeError('lanNoListener must be boolean.')
-        launcher.lanNoListener = lanConfig.lanNoListener
-    }
 }
