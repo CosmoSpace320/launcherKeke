@@ -30,3 +30,11 @@ exports.SHELL_OPCODE = {
 exports.PROXY_OPCODE = {
     SET: 'PROXY_SET'
 }
+
+exports.LAN_OPCODE = {
+    GET_CONFIG: 'LAN_GET_CONFIG',
+    SET_CONFIG: 'LAN_SET_CONFIG',
+    START: 'LAN_START',
+    STOP: 'LAN_STOP',
+    STATUS: 'LAN_STATUS'
+}

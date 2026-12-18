@@ -21,3 +21,6 @@ branding/.out/
 /docs/easytier-help.txt
 /docs/FASE-0-INFORME.md
   
+
+# Binarios DLL locales de EasyTier
+/vendor/easytier/*.dll

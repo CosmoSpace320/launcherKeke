@@ -12,8 +12,10 @@ const isDev                             = require('./app/assets/js/isdev')
 const path                              = require('path')
 const semver                            = require('semver')
 const { pathToFileURL }                 = require('url')
-const { AZURE_CLIENT_ID, MSFT_OPCODE, MSFT_REPLY_TYPE, MSFT_ERROR, PROXY_OPCODE, SHELL_OPCODE } = require('./app/assets/js/ipcconstants')
+const { AZURE_CLIENT_ID, MSFT_OPCODE, MSFT_REPLY_TYPE, MSFT_ERROR, PROXY_OPCODE, SHELL_OPCODE, LAN_OPCODE } = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
+const ConfigManager                     = require('./app/assets/js/configmanager')
+const { LanConnector, LanError, validateLanConfig } = require('./app/assets/js/lanconnector')
 const MacUpdater                        = require('./app/assets/js/macupdater')
 const LinuxUpdater                      = require('./app/assets/js/linuxupdater')
 const UpdatePolicy                      = require('./app/assets/js/updatepolicy')
@@ -217,6 +219,128 @@ ipcMain.handle(PROXY_OPCODE.SET, async (event, proxy) => {
     proxyCredentials = null
     await session.defaultSession.closeAllConnections()
     return await session.defaultSession.resolveProxy('https://api.minecraftservices.com/')
+})
+
+let lanConnector = null
+let lanShutdownStarted = false
+let lanShutdownComplete = false
+
+function assertLanIpc(event, args, expectedArgs) {
+    if(win == null || event.sender !== win.webContents) {
+        throw new LanError('INVALID_INPUT', 'La solicitud LAN no proviene de la ventana del launcher.')
+    }
+    if(args.length !== expectedArgs) {
+        throw new LanError('INVALID_INPUT', 'La solicitud LAN contiene argumentos inesperados.')
+    }
+    if(lanConnector == null) {
+        throw new LanError('BINARY_BLOCKED_OR_MISSING', 'El servicio LAN aún no está inicializado.')
+    }
+}
+
+function handleLanIpc(event, args, expectedArgs, callback) {
+    try {
+        assertLanIpc(event, args, expectedArgs)
+        return Promise.resolve(callback())
+            .then(value => ({ ok: true, value }))
+            .catch(error => ({
+                ok: false,
+                error: {
+                    code: typeof error.code === 'string' ? error.code : 'PROCESS_EXITED',
+                    message: error.message || 'La operación LAN falló.'
+                }
+            }))
+    } catch(error) {
+        return Promise.resolve({
+            ok: false,
+            error: {
+                code: typeof error.code === 'string' ? error.code : 'INVALID_INPUT',
+                message: error.message
+            }
+        })
+    }
+}
+
+function persistLanSettings(settings) {
+    const merged = validateLanConfig({ ...ConfigManager.getLanConfig(), ...settings })
+    ConfigManager.setLanConfig(merged)
+    ConfigManager.save()
+    return ConfigManager.getLanConfig()
+}
+
+ipcMain.handle(LAN_OPCODE.GET_CONFIG, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    () => validateLanConfig(ConfigManager.getLanConfig())
+))
+
+ipcMain.handle(LAN_OPCODE.SET_CONFIG, (event, settings, ...args) => handleLanIpc(
+    event,
+    [settings, ...args],
+    1,
+    () => {
+        if(settings == null || typeof settings !== 'object' || Array.isArray(settings)) {
+            throw new LanError('INVALID_INPUT', 'La configuración LAN debe ser un objeto.')
+        }
+        const allowedKeys = new Set([
+            'lanEnabled', 'lanRole', 'lanPeerIp', 'lanRoomCode',
+            'lanNodeUrl', 'lanLocalPort', 'lanNoListener'
+        ])
+        if(Object.keys(settings).some(key => !allowedKeys.has(key))) {
+            throw new LanError('INVALID_INPUT', 'La configuración LAN contiene campos no permitidos.')
+        }
+        return persistLanSettings(settings)
+    }
+))
+
+ipcMain.handle(LAN_OPCODE.START, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    async () => {
+        const settings = validateLanConfig(ConfigManager.getLanConfig())
+        persistLanSettings({ lanEnabled: true })
+        return lanConnector.start(settings)
+    }
+))
+
+ipcMain.handle(LAN_OPCODE.STOP, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    () => lanConnector.stop()
+))
+
+ipcMain.handle(LAN_OPCODE.STATUS, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    () => lanConnector.getStatus()
+))
+
+function initializeLanConnector() {
+    ConfigManager.load()
+    lanConnector = new LanConnector({
+        onSettingsChanged: settings => persistLanSettings(settings)
+    })
+    lanConnector.cleanupOrphan().catch(error => {
+        console.error('[KekeLauncher LAN] Orphan cleanup failed:', error.code || error.message)
+    })
+}
+
+app.on('will-quit', event => {
+    if(lanConnector == null || lanShutdownComplete) return
+    event.preventDefault()
+    if(lanShutdownStarted) return
+    lanShutdownStarted = true
+    lanConnector.stop()
+        .catch(error => {
+            console.error('[KekeLauncher LAN] Shutdown failed:', error.code || error.message)
+        })
+        .finally(() => {
+            lanShutdownComplete = true
+            app.quit()
+        })
 })
 
 // Answer proxy authentication challenges (HTTP proxies only, Chromium has no SOCKS5 auth).
@@ -480,6 +604,7 @@ function getPlatformIcon(filename){
     return path.join(__dirname, 'app', 'assets', 'images', `${filename}.${ext}`)
 }
 
+app.on('ready', initializeLanConnector)
 app.on('ready', createWindow)
 app.on('ready', createMenu)
 
