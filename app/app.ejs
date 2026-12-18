@@ -3,6 +3,7 @@
     <meta charset="utf-8" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-In6B8teKZQll5heMl9bS7CESTbGvuAt3VVV86BUQBDk='"/>
     <title><%= lang('app.title') %></title>
     <link type="text/css" rel="stylesheet" href="./assets/css/launcher.css">
+    <link type="text/css" rel="stylesheet" href="./assets/css/lan.css">
     <style>
         body {
             background-color: #0b0d12;
@@ -48,6 +49,8 @@
         <%- include('settings') %>
         <%- include('landing') %>
     </div>
+    <%- include('lan') %>
     <%- include('overlay') %>
+    <script src="./assets/js/scripts/lan.js"></script>
 </body>
 </html>

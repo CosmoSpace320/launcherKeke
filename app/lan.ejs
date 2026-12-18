@@ -1,0 +1,151 @@
+<div id="lanBackdrop" class="lanBackdrop" hidden></div>
+<aside id="lanPanel" class="lanPanel" role="dialog" aria-modal="true" aria-labelledby="lanTitle" aria-describedby="lanDescription" hidden>
+    <header class="lanHeader">
+        <div>
+            <span class="lanEyebrow">KEKECRAFT · MULTIJUGADOR</span>
+            <h2 id="lanTitle">Sala LAN</h2>
+            <p id="lanDescription">Juega con tus amigos, sin compartir direcciones de red.</p>
+        </div>
+        <button id="lanClose" class="lanIconButton" type="button" aria-label="Cerrar panel LAN">×</button>
+    </header>
+    <div class="lanBody">
+        <section class="lanStatusCard" aria-live="polite">
+            <span id="lanStatusDot" class="lanStatusDot" aria-hidden="true"></span>
+            <div class="lanStatusText">
+                <strong id="lanStatusLabel">Desconectado</strong>
+                <span id="lanStatusDetail">La sala no está activa.</span>
+            </div>
+            <span id="lanPeerCount" class="lanPeerCount" aria-label="Compañeros conectados">0</span>
+        </section>
+
+        <article id="lanAlert" class="lanAlert" role="alert" hidden>
+            <strong id="lanAlertTitle"></strong>
+            <p id="lanAlertMessage"></p>
+        </article>
+
+        <section class="lanQuickActions">
+            <div id="lanHostQuick" class="lanQuickCard" hidden>
+                <div>
+                    <strong>Comparte tu invitación</strong>
+                    <p id="lanHostQuickHelp">Envía el código a las personas que quieras invitar.</p>
+                </div>
+                <button id="lanCopyInviteQuick" class="lanButton lanButtonSecondary" type="button">Copiar invitación</button>
+            </div>
+
+            <div id="lanGuestSavedQuick" class="lanQuickCard" hidden>
+                <div>
+                    <strong>Tu invitación está guardada</strong>
+                    <p id="lanGuestSavedText">Pulsa el botón de abajo para entrar a la sala.</p>
+                </div>
+            </div>
+
+            <div id="lanGuestNeedsCodeQuick" class="lanQuickCard lanQuickCode" hidden>
+                <label class="lanFieldLabel" for="lanJoinCode">Código de invitación</label>
+                <div class="lanInputGroup">
+                    <input id="lanJoinCode" class="lanInput" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el código">
+                    <button id="lanPasteCode" class="lanSmallButton" type="button">Pegar</button>
+                </div>
+            </div>
+
+            <section id="lanEndpointSection" class="lanEndpoint" hidden>
+                <div>
+                    <h3>Conexión directa de Minecraft</h3>
+                    <p>Usa esta dirección en Multijugador → Conexión directa.</p>
+                </div>
+                <div class="lanInputGroup">
+                    <output id="lanEndpoint" class="lanEndpointValue">127.0.0.1</output>
+                    <button id="lanCopyEndpoint" class="lanButton lanButtonSecondary" type="button">Copiar dirección de Minecraft</button>
+                </div>
+            </section>
+        </section>
+
+        <section class="lanFriendsSection">
+            <div class="lanSectionHeading">
+                <h3>Compañeros conectados</h3>
+                <p id="lanFriendsEmpty">Aún no hay compañeros conectados.</p>
+            </div>
+            <ul id="lanFriends" class="lanFriends" aria-label="Compañeros conectados"></ul>
+        </section>
+
+        <details id="lanAdvanced" class="lanAdvanced">
+            <summary>Opciones avanzadas</summary>
+            <div class="lanAdvancedContent">
+                <label class="lanToggleRow" for="lanAutoConnect">
+                    <span>
+                        <strong>Conexión LAN automática</strong>
+                        <small>Se intentará al abrir el launcher; como invitado, se activará cuando guardes un código.</small>
+                    </span>
+                    <input id="lanAutoConnect" type="checkbox" checked>
+                    <span class="lanToggleTrack" aria-hidden="true"></span>
+                </label>
+
+                <section class="lanSection">
+                    <label class="lanFieldLabel" for="lanRole">Tu rol</label>
+                    <select id="lanRole" class="lanInput">
+                        <option value="guest">Invitado</option>
+                        <option value="host">Anfitrión</option>
+                    </select>
+                </section>
+
+                <details id="lanFirewallNote" class="lanFirewallNote" hidden>
+                    <summary>Si Windows lo solicita, permite EasyTier en redes privadas · TCP 11010</summary>
+                    <p>No desactives el Firewall. Permite el acceso solo en redes privadas.</p>
+                </details>
+
+                <section id="lanRoomCodeSettings" class="lanSection" hidden>
+                    <div class="lanSectionHeading">
+                        <div>
+                            <h3 id="lanRoomCodeHeading">Código de acceso</h3>
+                            <p id="lanRoomCodeHelp">La clave permanece oculta hasta que elijas mostrarla.</p>
+                        </div>
+                        <span id="lanRoomName" class="lanRoomName"></span>
+                    </div>
+                    <label class="lanFieldLabel" for="lanSecret">Clave de sala</label>
+                    <div class="lanInputGroup">
+                        <input id="lanSecret" class="lanInput lanSecret" type="password" autocomplete="off" readonly aria-label="Clave de sala">
+                        <button id="lanToggleSecret" class="lanSmallButton" type="button" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <div class="lanButtonRow">
+                        <button id="lanGenerateCode" class="lanButton lanButtonSecondary" type="button">Generar nuevo código</button>
+                    </div>
+                    <p id="lanCodeConfirm" class="lanInlineConfirm" role="status" hidden></p>
+                </section>
+
+                <section id="lanJoinAdvanced" class="lanSection" hidden>
+                    <h3>Unirse con otra invitación</h3>
+                    <label class="lanFieldLabel" for="lanJoinCodeAdvanced">Código de invitación</label>
+                    <input id="lanJoinCodeAdvanced" class="lanInput" type="password" autocomplete="off" spellcheck="false" placeholder="keke-12hex.64hex">
+                    <div class="lanButtonRow">
+                        <button id="lanPasteCodeAdvanced" class="lanButton lanButtonSecondary" type="button">Pegar código</button>
+                        <button id="lanJoin" class="lanButton lanButtonSecondary" type="button">Unirse con este código</button>
+                    </div>
+                </section>
+
+                <section class="lanSection lanCloseSettings">
+                    <label class="lanFieldLabel" for="lanCloseBehavior">Al cerrar la ventana con LAN activa</label>
+                    <select id="lanCloseBehavior" class="lanInput">
+                        <option value="quit">Cerrar y detener el túnel</option>
+                        <option value="minimize" selected>Minimizar y mantener la sala</option>
+                    </select>
+                    <p class="lanWarning">Salir por completo del launcher detiene el túnel LAN.</p>
+                    <p id="lanMinimizeNote" class="lanHint" hidden>Con minimizar activo, la X solo oculta la ventana. Usa «Salir y desconectar» para cerrar el launcher y detener EasyTier.</p>
+                    <div class="lanButtonRow">
+                        <button id="lanMinimize" class="lanButton lanButtonSecondary" type="button">Minimizar launcher</button>
+                        <button id="lanQuit" class="lanButton lanButtonSecondary" type="button">Salir y desconectar</button>
+                    </div>
+                </section>
+
+                <details class="lanDiagnostics">
+                    <summary>Diagnóstico del túnel</summary>
+                    <div class="lanButtonRow">
+                        <button id="lanCopyDiagnostics" class="lanButton lanButtonSecondary" type="button">Copiar diagnóstico</button>
+                    </div>
+                    <pre id="lanLogs" class="lanLogs" aria-label="Registro de diagnóstico">Sin registros disponibles.</pre>
+                </details>
+            </div>
+        </details>
+    </div>
+    <footer class="lanFooter">
+        <button id="lanStartStop" class="lanButton lanButtonPrimary lanStartButton" type="button">Crear sala</button>
+    </footer>
+</aside>

@@ -4,7 +4,7 @@ const remoteMain = require('@electron/remote/main')
 remoteMain.initialize()
 
 // Requirements
-const { app, BrowserWindow, ipcMain, Menu, session, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, Notification, powerMonitor, session, shell, Tray } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
 const fs                                = require('fs')
@@ -20,6 +20,7 @@ const {
     LanError,
     generatePeerIp,
     generateRoomCode,
+    shouldAutoConnect,
     validateLanConfig
 } = require('./app/assets/js/lanconnector')
 const MacUpdater                        = require('./app/assets/js/macupdater')
@@ -230,8 +231,20 @@ ipcMain.handle(PROXY_OPCODE.SET, async (event, proxy) => {
 let lanConnector = null
 let lanConfig = null
 let lanConfigPath = null
+let lanStatusError = null
 let lanShutdownStarted = false
 let lanShutdownComplete = false
+let lanQuitRequested = false
+let lanSystemShutdown = false
+let lanStopInProgress = false
+let lanCurrentStatus = { state: 'stopped' }
+let lanTray = null
+let lanCloseNotificationShown = false
+
+app.on('before-quit', () => {
+    lanQuitRequested = true
+    destroyLanTray()
+})
 
 function assertLanIpc(event, args, expectedArgs) {
     if(win == null || event.sender !== win.webContents) {
@@ -276,7 +289,10 @@ function makeDefaultLanConfig() {
         lanRoomCode: generateRoomCode(),
         lanNodeUrl: DEFAULT_NODE_URL,
         lanLocalPort: 25565,
-        lanNoListener: false
+        lanNoListener: false,
+        lanAutoConnect: true,
+        lanGuestCodeSaved: false,
+        lanCloseBehavior: 'minimize'
     })
 }
 
@@ -315,7 +331,14 @@ function readLanConfig() {
         return defaults
     }
     try {
-        return validateLanConfig(parsed)
+        const settings = validateLanConfig(parsed)
+        const needsMigration = parsed.lanEnabled
+            || parsed.lanAutoConnect === undefined
+            || parsed.lanGuestCodeSaved === undefined
+            || parsed.lanCloseBehavior === undefined
+        settings.lanEnabled = false
+        if(needsMigration) writeLanConfig(settings)
+        return settings
     } catch(error) {
         if(error.code !== 'INVALID_INPUT') throw error
         console.warn('[KekeLauncher LAN] Invalid lan.json settings; generating defaults.')
@@ -349,8 +372,9 @@ ipcMain.handle(LAN_OPCODE.SET_CONFIG, (event, settings, ...args) => handleLanIpc
             throw new LanError('INVALID_INPUT', 'La configuración LAN debe ser un objeto.')
         }
         const allowedKeys = new Set([
-            'lanEnabled', 'lanRole', 'lanPeerIp', 'lanRoomCode',
-            'lanNodeUrl', 'lanLocalPort', 'lanNoListener'
+            'lanRole', 'lanPeerIp', 'lanRoomCode', 'lanNodeUrl',
+            'lanLocalPort', 'lanNoListener', 'lanAutoConnect',
+            'lanGuestCodeSaved', 'lanCloseBehavior'
         ])
         if(Object.keys(settings).some(key => !allowedKeys.has(key))) {
             throw new LanError('INVALID_INPUT', 'La configuración LAN contiene campos no permitidos.')
@@ -364,9 +388,32 @@ ipcMain.handle(LAN_OPCODE.START, (event, ...args) => handleLanIpc(
     args,
     0,
     async () => {
-        const status = await lanConnector.start(copyLanConfig(lanConfig))
-        persistLanSettings({ lanEnabled: true })
-        return status
+        publishLanStatus({
+            state: 'connecting',
+            nodeConnected: false,
+            hostReachable: false,
+            friends: [],
+            logs: [...lanConnector.logs]
+        })
+        try {
+            const status = await lanConnector.start(copyLanConfig(lanConfig))
+            persistLanSettings({ lanEnabled: true })
+            lanStatusError = null
+            publishLanStatus(status)
+            return status
+        } catch(error) {
+            lanStatusError = {
+                code: typeof error.code === 'string' ? error.code : 'PROCESS_EXITED',
+                message: error.message || 'No se pudo iniciar la conexión LAN.'
+            }
+            publishLanStatus({
+                state: 'error',
+                ...lanStatusError,
+                friends: [],
+                logs: [...lanConnector.logs]
+            })
+            throw error
+        }
     }
 ))
 
@@ -374,14 +421,153 @@ ipcMain.handle(LAN_OPCODE.STOP, (event, ...args) => handleLanIpc(
     event,
     args,
     0,
-    () => lanConnector.stop()
+    async () => {
+        lanStopInProgress = true
+        try {
+            const status = await lanConnector.stop()
+            persistLanSettings({ lanEnabled: false })
+            lanStatusError = null
+            publishLanStatus(await lanConnector.getStatus())
+            return status
+        } finally {
+            lanStopInProgress = false
+        }
+    }
 ))
 
 ipcMain.handle(LAN_OPCODE.STATUS, (event, ...args) => handleLanIpc(
     event,
     args,
     0,
-    () => lanConnector.getStatus()
+    async () => {
+        const status = await lanConnector.getStatus()
+        if((status.state === 'stopped' || status.state === 'error') && lanConfig.lanEnabled) {
+            persistLanSettings({ lanEnabled: false })
+        }
+        if(status.state === 'stopped' && lanStatusError != null) {
+            const errorStatus = { ...status, state: 'error', ...lanStatusError }
+            updateLanTrayStatus(errorStatus)
+            return errorStatus
+        }
+        updateLanTrayStatus(status)
+        return status
+    }
+))
+
+function publishLanStatus(status) {
+    lanCurrentStatus = status
+    updateLanTrayStatus(status)
+    if(win == null || win.isDestroyed()) return
+    win.webContents.send(LAN_OPCODE.STATUS_CHANGED, status)
+}
+
+function getLanTrayStatusLabel(status) {
+    switch(status.state) {
+        case 'connecting':
+            return 'Estado LAN: Conectando'
+        case 'connected':
+            return 'Estado LAN: Conectado'
+        case 'error':
+            return 'Estado LAN: Error'
+        default:
+            return 'Estado LAN: Desconectado'
+    }
+}
+
+function openLanWindow() {
+    if(win == null || win.isDestroyed()) return
+    if(win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+}
+
+function quitLanApp() {
+    lanQuitRequested = true
+    app.quit()
+}
+
+function updateLanTrayStatus(status) {
+    lanCurrentStatus = status
+    if(lanTray == null) return
+    const label = getLanTrayStatusLabel(status)
+    lanTray.setToolTip(`KekeLauncher · ${label}`)
+    lanTray.setContextMenu(Menu.buildFromTemplate([
+        { label, enabled: false },
+        { type: 'separator' },
+        { label: 'Abrir KekeLauncher', click: openLanWindow },
+        { label: 'Salir y desconectar', click: quitLanApp }
+    ]))
+}
+
+function createLanTray() {
+    if(lanTray != null) return true
+    try {
+        lanTray = new Tray(getPlatformIcon('SealCircle'))
+    } catch(error) {
+        console.warn('[KekeLauncher LAN] Tray unavailable; minimizing instead:', error.message)
+        return false
+    }
+    lanTray.on('click', openLanWindow)
+    lanTray.on('double-click', openLanWindow)
+    updateLanTrayStatus(lanCurrentStatus)
+    return true
+}
+
+function destroyLanTray() {
+    if(lanTray == null) return
+    const tray = lanTray
+    lanTray = null
+    try {
+        tray.destroy()
+    } catch(error) {
+        console.warn('[KekeLauncher LAN] Unable to destroy system tray icon:', error.message)
+    }
+}
+
+function showLanCloseNotification() {
+    if(lanCloseNotificationShown) return
+    lanCloseNotificationShown = true
+    if(!Notification.isSupported()) return
+    try {
+        const notification = new Notification({
+            title: 'KekeLauncher sigue activo',
+            body: 'La sala LAN continúa activa. Abre KekeLauncher desde el icono junto al reloj o la barra de tareas.',
+            icon: getPlatformIcon('SealCircle')
+        })
+        notification.show()
+    } catch(error) {
+        console.warn('[KekeLauncher LAN] Unable to show close notification:', error.message)
+    }
+}
+
+function isLanConnectingOrConnected() {
+    if(lanQuitRequested || lanSystemShutdown || lanStopInProgress || lanConfig == null) return false
+    if(lanCurrentStatus.state === 'connecting') return true
+    return lanCurrentStatus.state === 'connected'
+        && lanConnector != null
+        && lanConnector.child != null
+        && lanConnector.childExit == null
+}
+
+ipcMain.handle(LAN_OPCODE.MINIMIZE, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    () => {
+        if(win == null) throw new LanError('PROCESS_EXITED', 'La ventana del launcher no está disponible.')
+        win.minimize()
+        return true
+    }
+))
+
+ipcMain.handle(LAN_OPCODE.QUIT, (event, ...args) => handleLanIpc(
+    event,
+    args,
+    0,
+    () => {
+        setImmediate(quitLanApp)
+        return true
+    }
 ))
 
 function initializeLanConnector() {
@@ -389,12 +575,44 @@ function initializeLanConnector() {
     lanConnector = new LanConnector({
         onSettingsChanged: settings => persistLanSettings(settings)
     })
-    lanConnector.cleanupOrphan().catch(error => {
-        console.error('[KekeLauncher LAN] Orphan cleanup failed:', error.code || error.message)
+    lanConnector.cleanupOrphan().then(async () => {
+        if(!shouldAutoConnect(lanConfig)) return
+        publishLanStatus({
+            state: 'connecting',
+            nodeConnected: false,
+            hostReachable: false,
+            friends: [],
+            logs: [...lanConnector.logs]
+        })
+        try {
+            const status = await lanConnector.start(copyLanConfig(lanConfig))
+            persistLanSettings({ lanEnabled: true })
+            lanStatusError = null
+            publishLanStatus(status)
+        } catch(error) {
+            lanStatusError = {
+                code: typeof error.code === 'string' ? error.code : 'PROCESS_EXITED',
+                message: error.message || 'No se pudo iniciar la conexión LAN automática.'
+            }
+            publishLanStatus({
+                state: 'error',
+                ...lanStatusError,
+                friends: [],
+                logs: [...lanConnector.logs]
+            })
+            console.warn('[KekeLauncher LAN] Automatic connection failed:', lanStatusError.code)
+        }
+    }).catch(error => {
+        lanStatusError = {
+            code: typeof error.code === 'string' ? error.code : 'PROCESS_EXITED',
+            message: error.message || 'No se pudo preparar la conexión LAN.'
+        }
+        console.error('[KekeLauncher LAN] Orphan cleanup failed:', lanStatusError.code)
     })
 }
 
 app.on('will-quit', event => {
+    destroyLanTray()
     if(lanConnector == null || lanShutdownComplete) return
     event.preventDefault()
     if(lanShutdownStarted) return
@@ -404,6 +622,11 @@ app.on('will-quit', event => {
             console.error('[KekeLauncher LAN] Shutdown failed:', error.code || error.message)
         })
         .finally(() => {
+            try {
+                persistLanSettings({ lanEnabled: false })
+            } catch(error) {
+                console.error('[KekeLauncher LAN] Unable to save stopped state:', error.code || error.message)
+            }
             lanShutdownComplete = true
             app.quit()
         })
@@ -588,6 +811,19 @@ function createWindow() {
     win.on('closed', () => {
         win = null
     })
+    win.on('close', event => {
+        if(lanConfig != null
+            && lanConfig.lanCloseBehavior === 'minimize'
+            && isLanConnectingOrConnected()) {
+            event.preventDefault()
+            if(createLanTray()) {
+                win.hide()
+            } else {
+                win.minimize()
+            }
+            showLanCloseNotification()
+        }
+    })
 }
 
 function createMenu() {
@@ -673,6 +909,11 @@ function getPlatformIcon(filename){
 app.on('ready', initializeLanConnector)
 app.on('ready', createWindow)
 app.on('ready', createMenu)
+app.on('ready', () => {
+    powerMonitor.on('shutdown', () => {
+        lanSystemShutdown = true
+    })
+})
 
 app.on('window-all-closed', () => {
     // On macOS it is common for applications and their menu bar

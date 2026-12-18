@@ -18,7 +18,9 @@ const {
     normalizeNodeUrls,
     readPeerList,
     redactLogLine,
+    shouldAutoConnect,
     summarizePeers,
+    validateLanConfig,
     validateNodeUrl,
     validatePeerIp,
     validateRoomCode
@@ -35,6 +37,9 @@ function makeLanConfig(overrides = {}) {
         lanNodeUrl: 'tcp://225284.xyz:11010',
         lanLocalPort: 25565,
         lanNoListener: false,
+        lanAutoConnect: false,
+        lanGuestCodeSaved: false,
+        lanCloseBehavior: 'quit',
         ...overrides
     }
 }
@@ -234,11 +239,72 @@ test('real peer JSON treats PublicServer_ as a signaling node, not a friend or h
     assert.equal(guestStatus.nodeConnected, true)
     assert.equal(guestStatus.hostReachable, true)
     assert.deepEqual(guestStatus.friends.map(peer => peer.hostname), ['LanPeer_Test'])
+    assert.deepEqual(guestStatus.friends[0], {
+        hostname: 'LanPeer_Test',
+        mode: 'p2p',
+        lat_ms: '12.34',
+        loss_rate: '0.0%'
+    })
+    assert.equal(Object.keys(guestStatus.friends[0]).some(key => /ipv4|cidr|addr|id/i.test(key)), false)
     assert.equal(guestStatus.friends.some(peer => peer.hostname.startsWith('PublicServer_')), false)
 
     const hostStatus = summarizePeers(peers, 'LanPeer_Test', 'guest')
     assert.equal(hostStatus.hostReachable, false)
     assert.deepEqual(hostStatus.friends, [])
+})
+
+test('LAN config defaults to auto-connect and minimize while preserving explicit saved values', () => {
+    const legacy = makeLanConfig()
+    delete legacy.lanAutoConnect
+    delete legacy.lanGuestCodeSaved
+    delete legacy.lanCloseBehavior
+    const migrated = validateLanConfig(legacy)
+    assert.equal(migrated.lanAutoConnect, true)
+    assert.equal(migrated.lanGuestCodeSaved, false)
+    assert.equal(migrated.lanCloseBehavior, 'minimize')
+    const savedPreferences = validateLanConfig(makeLanConfig({
+        lanAutoConnect: false,
+        lanCloseBehavior: 'quit'
+    }))
+    assert.equal(savedPreferences.lanAutoConnect, false)
+    assert.equal(savedPreferences.lanCloseBehavior, 'quit')
+    assert.equal(validateLanConfig(makeLanConfig({
+        lanAutoConnect: true,
+        lanGuestCodeSaved: true,
+        lanCloseBehavior: 'minimize'
+    })).lanAutoConnect, true)
+    assert.throws(
+        () => validateLanConfig(makeLanConfig({ lanAutoConnect: 'yes' })),
+        { code: 'INVALID_INPUT' }
+    )
+    assert.throws(
+        () => validateLanConfig(makeLanConfig({ lanGuestCodeSaved: 'yes' })),
+        { code: 'INVALID_INPUT' }
+    )
+    assert.equal(validateLanConfig(makeLanConfig({
+        lanAutoConnect: true,
+        lanGuestCodeSaved: false
+    })).lanAutoConnect, true)
+    assert.throws(
+        () => validateLanConfig(makeLanConfig({ lanCloseBehavior: 'hide' })),
+        { code: 'INVALID_INPUT' }
+    )
+})
+
+test('automatic startup requires the preference and either a host role or a saved guest code', () => {
+    assert.equal(shouldAutoConnect({ lanAutoConnect: true, lanRole: 'host' }), true)
+    assert.equal(shouldAutoConnect({
+        lanAutoConnect: true,
+        lanRole: 'guest',
+        lanGuestCodeSaved: true
+    }), true)
+    assert.equal(shouldAutoConnect({
+        lanAutoConnect: true,
+        lanRole: 'guest',
+        lanGuestCodeSaved: false
+    }), false)
+    assert.equal(shouldAutoConnect({ lanAutoConnect: false, lanRole: 'host' }), false)
+    assert.equal(shouldAutoConnect(null), false)
 })
 
 test('peer parser normalizes numeric and absent output fields without rejecting valid peer objects', () => {

@@ -84,6 +84,13 @@ function normalizeNodeUrls(value) {
     return [...new Set(urls)]
 }
 
+function shouldAutoConnect(config) {
+    return isPlainObject(config)
+        && config.lanAutoConnect === true
+        && (config.lanRole === 'host'
+            || (config.lanRole === 'guest' && config.lanGuestCodeSaved === true))
+}
+
 function validateLanConfig(config) {
     if(!isPlainObject(config)) throw new LanError('INVALID_INPUT', 'La configuración LAN debe ser un objeto.')
     if(typeof config.lanEnabled !== 'boolean') throw new LanError('INVALID_INPUT', 'lanEnabled debe ser booleano.')
@@ -94,6 +101,18 @@ function validateLanConfig(config) {
         throw new LanError('INVALID_INPUT', 'lanLocalPort debe ser un puerto entre 1 y 65535.')
     }
     if(typeof config.lanNoListener !== 'boolean') throw new LanError('INVALID_INPUT', 'lanNoListener debe ser booleano.')
+    const lanAutoConnect = config.lanAutoConnect === undefined ? true : config.lanAutoConnect
+    const lanCloseBehavior = config.lanCloseBehavior === undefined ? 'minimize' : config.lanCloseBehavior
+    if(typeof lanAutoConnect !== 'boolean') {
+        throw new LanError('INVALID_INPUT', 'lanAutoConnect debe ser booleano.')
+    }
+    const lanGuestCodeSaved = config.lanGuestCodeSaved === undefined ? false : config.lanGuestCodeSaved
+    if(typeof lanGuestCodeSaved !== 'boolean') {
+        throw new LanError('INVALID_INPUT', 'lanGuestCodeSaved debe ser booleano.')
+    }
+    if(!['quit', 'minimize'].includes(lanCloseBehavior)) {
+        throw new LanError('INVALID_INPUT', 'lanCloseBehavior debe ser quit o minimize.')
+    }
     return {
         lanEnabled: config.lanEnabled,
         lanRole: config.lanRole,
@@ -101,7 +120,10 @@ function validateLanConfig(config) {
         lanRoomCode: { name: config.lanRoomCode.name, secret: config.lanRoomCode.secret },
         lanNodeUrl: normalizeNodeUrls(config.lanNodeUrl),
         lanLocalPort: config.lanLocalPort,
-        lanNoListener: config.lanNoListener
+        lanNoListener: config.lanNoListener,
+        lanAutoConnect,
+        lanGuestCodeSaved,
+        lanCloseBehavior
     }
 }
 
@@ -226,15 +248,9 @@ function summarizePeers(peers, localHostname, role) {
         .filter(peer => peer.ipv4 !== '')
         .map(peer => ({
             hostname: peer.hostname,
-            cost: peer.cost,
+            mode: String(peer.cost || '').toLowerCase() === 'p2p' ? 'p2p' : 'relay',
             lat_ms: peer.lat_ms,
-            loss_rate: peer.loss_rate,
-            rx_bytes: peer.rx_bytes,
-            tx_bytes: peer.tx_bytes,
-            tunnel_proto: peer.tunnel_proto,
-            nat_type: peer.nat_type,
-            id: peer.id,
-            version: peer.version
+            loss_rate: peer.loss_rate
         }))
     const nodeConnected = remotePeers.some(peer => peer.ipv4 === '' || isPublicServer(peer))
     return { nodeConnected, hostReachable, friends }
@@ -807,6 +823,7 @@ module.exports = {
     normalizeNodeUrls,
     readPeerList,
     redactLogLine,
+    shouldAutoConnect,
     summarizePeers,
     validateLanConfig,
     validateNodeUrl,

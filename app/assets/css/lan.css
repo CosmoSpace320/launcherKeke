@@ -1,0 +1,652 @@
+#lanOpenButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lanTopIndicator,
+.lanStatusDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    background: var(--text-3);
+    border-radius: 50%;
+}
+
+.lanTopIndicator[data-state="connecting"],
+.lanStatusCard[data-state="connecting"] .lanStatusDot {
+    background: var(--warn);
+}
+
+.lanTopIndicator[data-state="connected"],
+.lanStatusCard[data-state="connected"] .lanStatusDot {
+    background: var(--ok);
+}
+
+.lanTopIndicator[data-state="error"],
+.lanStatusCard[data-state="error"] .lanStatusDot {
+    background: var(--danger);
+}
+
+.lanBackdrop[hidden],
+.lanPanel[hidden],
+.lanAlert[hidden],
+.lanEndpoint[hidden],
+.lanQuickCard[hidden],
+#lanRoomCodeSettings[hidden],
+.lanFirewallNote[hidden],
+#lanJoinAdvanced[hidden],
+#lanCodeConfirm[hidden],
+#lanMinimizeNote[hidden] {
+    display: none !important;
+}
+
+.lanBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.48);
+    opacity: 0;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lanBackdrop[data-open="true"] {
+    opacity: 1;
+    transition-duration: 220ms;
+}
+
+.lanPanel {
+    position: fixed;
+    z-index: 41;
+    top: 18px;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    width: min(500px, calc(100vw - 36px));
+    overflow: hidden;
+    color: var(--text-1);
+    background: var(--glass-strong);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--sheen), var(--shadow-float);
+    opacity: 0;
+    transform: translateX(18px) scale(0.99);
+    transform-origin: right center;
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
+    transition:
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lanPanel[data-open="true"] {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    transition-duration: 240ms;
+}
+
+.lanHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding: 21px 23px 15px;
+    border-bottom: 1px solid var(--line);
+}
+
+.lanEyebrow,
+.lanFieldLabel {
+    color: var(--text-3);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.lanHeader h2,
+.lanSection h3,
+.lanFriendsSection h3,
+.lanEndpoint h3 {
+    margin: 0;
+    color: var(--text-1);
+    font-family: var(--font-ui);
+}
+
+.lanHeader h2 {
+    margin-top: 5px;
+    font-size: 23px;
+    letter-spacing: -0.035em;
+}
+
+.lanHeader p,
+.lanQuickCard p,
+.lanSection p,
+.lanFriendsSection p,
+.lanEndpoint p,
+.lanToggleRow small {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.lanIconButton,
+.lanButton,
+.lanSmallButton {
+    color: var(--text-1);
+    font: inherit;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lanIconButton {
+    width: 36px;
+    height: 36px;
+    color: var(--text-2);
+    background: var(--glass);
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.lanBody {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 23px 20px;
+    scrollbar-color: var(--accent-line) transparent;
+}
+
+.lanStatusCard {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 14px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+}
+
+.lanStatusText {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lanStatusText strong {
+    font-size: 14px;
+}
+
+.lanStatusText span {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lanPeerCount,
+.lanLatency,
+.lanEndpointValue {
+    font-variant-numeric: tabular-nums;
+}
+
+.lanPeerCount {
+    min-width: 28px;
+    padding: 4px 8px;
+    color: var(--accent-hi);
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    text-align: center;
+}
+
+.lanAlert {
+    margin-top: 10px;
+    padding: 11px 13px;
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-m);
+}
+
+.lanAlert[data-kind="info"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.lanAlert strong {
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.lanAlert[data-kind="info"] strong {
+    color: var(--accent-hi);
+}
+
+.lanAlert p {
+    margin: 4px 0 0;
+    color: var(--text-1);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.lanQuickActions {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.lanQuickCard,
+.lanEndpoint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+}
+
+.lanQuickCard > div {
+    min-width: 0;
+}
+
+.lanQuickCard strong {
+    font-size: 12px;
+}
+
+.lanQuickCode {
+    display: block;
+}
+
+.lanEndpoint {
+    display: block;
+    border-color: var(--accent-line);
+}
+
+.lanEndpoint h3 {
+    font-size: 12px;
+}
+
+.lanEndpointValue {
+    flex: 1;
+    overflow: hidden;
+    color: var(--accent-hi);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lanFriendsSection {
+    margin-top: 17px;
+}
+
+.lanSectionHeading h3,
+.lanFriendsSection h3,
+.lanSection h3,
+.lanEndpoint h3 {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lanFriendsSection p {
+    font-size: 11px;
+}
+
+.lanFriends {
+    display: grid;
+    gap: 6px;
+    margin: 9px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lanFriend {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 9px 10px;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+}
+
+.lanFriendName {
+    flex: 1;
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lanFriendMode,
+.lanLatency,
+.lanLoss {
+    color: var(--text-3);
+    font-size: 10px;
+}
+
+.lanAdvanced {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.lanAdvanced > summary,
+.lanDiagnostics > summary,
+.lanFirewallNote > summary {
+    padding: 13px 0 4px;
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.lanAdvancedContent {
+    transform: translateY(-4px);
+    opacity: 0;
+}
+
+.lanAdvanced[open] > .lanAdvancedContent {
+    animation: lanAdvancedIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lanAdvancedIn {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.lanToggleRow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+}
+
+.lanToggleRow > span:first-child {
+    display: grid;
+    gap: 2px;
+}
+
+.lanToggleRow strong {
+    font-size: 12px;
+}
+
+.lanToggleRow small {
+    max-width: 330px;
+}
+
+.lanToggleRow input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.lanToggleTrack {
+    width: 38px;
+    height: 22px;
+    flex: 0 0 auto;
+    background: var(--glass-hover);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+}
+
+.lanToggleTrack::after {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 3px;
+    background: var(--text-3);
+    border-radius: 50%;
+    content: "";
+    transform: translateX(0);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lanToggleRow input:checked + .lanToggleTrack {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.lanToggleRow input:checked + .lanToggleTrack::after {
+    background: var(--accent);
+    transform: translateX(16px);
+}
+
+.lanSection {
+    margin-top: 14px;
+}
+
+.lanFieldLabel {
+    display: block;
+    margin: 10px 0 6px;
+    letter-spacing: 0.04em;
+}
+
+.lanInput {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    color: var(--text-1);
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    font: inherit;
+    outline: none;
+}
+
+.lanInput:focus-visible,
+.lanButton:focus-visible,
+.lanSmallButton:focus-visible,
+.lanIconButton:focus-visible,
+.lanToggleRow input:focus-visible + .lanToggleTrack,
+.lanAdvanced > summary:focus-visible,
+.lanDiagnostics > summary:focus-visible,
+.lanFirewallNote > summary:focus-visible {
+    outline: 2px solid var(--accent-hi);
+    outline-offset: 3px;
+}
+
+.lanInput option {
+    color: var(--text-1);
+    background: var(--basalt-2);
+}
+
+.lanHint {
+    font-size: 11px !important;
+}
+
+.lanSectionHeading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.lanRoomName {
+    max-width: 155px;
+    overflow: hidden;
+    padding: 4px 8px;
+    color: var(--accent-hi);
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lanInputGroup,
+.lanButtonRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lanButtonRow {
+    margin-top: 8px;
+}
+
+.lanSecret {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.lanButton,
+.lanSmallButton {
+    min-height: 35px;
+    padding: 7px 11px;
+    background: var(--glass);
+    border-radius: var(--radius-s);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.lanButton {
+    flex: 1;
+}
+
+.lanSmallButton {
+    flex: 0 0 auto;
+    min-height: 33px;
+    padding: 6px 10px;
+}
+
+.lanButtonPrimary {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent-line);
+}
+
+.lanButtonSecondary {
+    color: var(--text-2);
+}
+
+.lanButton:active,
+.lanSmallButton:active,
+.lanIconButton:active {
+    transform: scale(0.97);
+}
+
+.lanButton:disabled,
+.lanSmallButton:disabled,
+.lanIconButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.lanFirewallNote {
+    margin-top: 12px;
+    padding: 0 10px 8px;
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+}
+
+.lanFirewallNote > summary {
+    padding-top: 9px;
+    color: var(--text-3);
+    font-size: 10px;
+}
+
+.lanFirewallNote p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 10px;
+}
+
+.lanCodeConfirm {
+    margin-top: 7px !important;
+    color: var(--warn) !important;
+    font-size: 11px !important;
+}
+
+.lanWarning {
+    color: var(--warn) !important;
+}
+
+.lanDiagnostics {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.lanDiagnostics > summary {
+    padding-top: 12px;
+}
+
+.lanLogs {
+    max-height: 140px;
+    overflow: auto;
+    padding: 9px;
+    color: var(--text-2);
+    background: var(--glass-sunk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lanFooter {
+    flex: 0 0 auto;
+    padding: 12px 23px 18px;
+    background: var(--glass-strong);
+    border-top: 1px solid var(--line);
+}
+
+.lanStartButton {
+    min-height: 44px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .lanPanel {
+        inset: 8px;
+        width: auto;
+        border-radius: var(--radius-m);
+    }
+
+    .lanHeader,
+    .lanBody,
+    .lanFooter {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .lanButtonRow {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lanBackdrop,
+    .lanPanel,
+    .lanIconButton,
+    .lanButton,
+    .lanSmallButton,
+    .lanToggleTrack::after,
+    .lanAdvancedContent {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
